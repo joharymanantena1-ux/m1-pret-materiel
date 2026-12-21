@@ -45,15 +45,15 @@ Une ligne par étape, remplie pendant le travail.
 
 **Partie 1 : à quoi sert `meta viewport` ? Pourquoi séparer `thead` et `tbody` ?**
 
-> Réponse :
+> Réponse : La balise `meta viewport` indique au navigateur mobile d'utiliser la vraie largeur de l'écran (`width=device-width`) avec un zoom de départ à 1. Sans elle, le téléphone affiche la page comme sur un écran d'environ 980 px puis la réduit, et les classes responsive de Bootstrap ne se déclenchent pas. `thead` et `tbody` séparent l'en-tête des données : c'est plus clair pour la sémantique et les lecteurs d'écran, on peut les styler différemment (`table-striped` ne raye que le `tbody`), et l'en-tête peut se répéter à l'impression.
 
 **Partie 2 : quelle différence entre `id` et `name` ? Laquelle servira à PHP ?**
 
-> Réponse :
+> Réponse : `id` identifie un élément unique dans la page (il sert au `label for`, au CSS et au JavaScript). `name` est le nom sous lequel la valeur est envoyée avec le formulaire. C'est `name` que PHP utilisera en séance 2, par exemple `$_POST['emprunteur']`.
 
 **Partie 4 : à quelle largeur la navigation se replie-t-elle ? Quelle classe commande ce seuil ?**
 
-> Réponse :
+> Réponse : La navigation se replie en dessous de 768 px : à 767 px le bouton de repli apparaît, à 768 px les liens sont affichés. C'est la classe `navbar-expand-md` du header qui fixe ce seuil (palier `md` = 768 px).
 
 ---
 
@@ -69,7 +69,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue** (résumé) : liste.html et index.html tels que générés (HTML pur, sans classe ni style)
 - **Réponse rejetée ou modifiée**, avec la raison : aucune modification ; les remarques facultatives de la relecture (ajouter `<caption>` et `scope="col"`, harmoniser « Enregistrer un prêt » / « Nouveau prêt ») n'ont pas été appliquées, car le squelette de l'énoncé doit rester identique
 - **Vérification effectuée** (documentation, test dans le navigateur, validateur) : relecture automatisée : vnu sur liste.html et index.html (code de retour 0, aucun message) ; diff ligne à ligne avec le squelette de l'énoncé (seuls les trous et les 3 lignes ajoutées diffèrent) ; comparaison head/header/nav/footer entre les deux pages (seul le `<title>` diffère) ; capture Playwright à 360 px et mesure scrollWidth = 360 pour clientWidth = 360 (pas de défilement horizontal)
-- **Apprentissage** (une phrase, avec vos mots) :
+- **Apprentissage** (une phrase, avec vos mots) : Les balises `header`, `nav`, `main` et `footer` donnent une structure claire à la page, et vnu permet de vérifier qu'elle est valide sans passer par le site du W3C.
 
 ### Échange n° 2
 
@@ -79,7 +79,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue** : formulaire.html telle que générée (HTML pur)
 - **Réponse rejetée ou modifiée** : aucune ; la relecture n'a relevé aucun écart
 - **Vérification effectuée** : relecture automatisée : vnu (code de retour 0, aucun message) ; diff du formulaire avec l'énoncé (5 différences, toutes des trous remplis ou les options ajoutées) ; diff `<head>`/`<header>`/`<nav>`/`<footer>` avec liste.html (seul le `<title>` diffère) ; script Playwright : formulaire vide → `checkValidity()` = false, 4 champs en `valueMissing` (emprunteur, email, date_sortie, date_retour) ; e-mail « rakoto » → `typeMismatch`, « rakoto@exemple.mg » → valide ; clic sur chacun des 6 labels → focus sur le champ associé (6/6) ; 4 options identiques aux références et désignations de liste.html ; scrollWidth = clientWidth = 360 à 360 px
-- **Apprentissage** :
+- **Apprentissage** : Relier chaque `label` à son champ avec `for`/`id` rend le texte cliquable, et la validation native (`required`, `type="email"`) bloque l'envoi avant même d'écrire du PHP.
 
 ### Échange n° 3
 
@@ -89,7 +89,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue** (résumé) : habillage des 3 pages tel que généré, puis corrigé après relecture
 - **Réponse rejetée ou modifiée**, avec la raison : 3 corrections après relecture : texte des boutons `btn-outline-primary` sous 4,5:1 → règle CSS justifiée ci-dessus ; lien actif renforcé (`fw-semibold`) car distingué seulement par la teinte (2,91:1 entre actif et inactif en clair) ; sous-titre raccourci (« · » isolé à 360 px). Avant relecture, `overflow-hidden` ajouté à la `card` (angles coupés à 1280 px).
 - **Vérification effectuée** (documentation, test dans le navigateur, validateur) : relecture automatisée : vnu sur les 3 pages (0 message) ; recherche des classes interdites pour le mode sombre (0) ; navbar testée avec Playwright à 360, 767, 768 et 1280 px (repli et ouverture du menu, `aria-expanded`) ; captures de contrôle en clair et en sombre forcé (`data-bs-theme="dark"`) à 360 et 1280 px ; contrastes calculés (liens, textes secondaires, pastilles, boutons) ; débordement de page à 360 et 320 px (aucun) ; contrôle du contraste de « Voir » après correction (12,09 / 13,51 en clair, 5,51 / 6,39 en sombre)
-- **Apprentissage** (une phrase, avec vos mots) :
+- **Apprentissage** (une phrase, avec vos mots) : Un contraste se mesure sur le vrai fond (ligne rayée, mode sombre) : Bootstrap ne garantit pas 4,5:1 partout, et une variable CSS de Bootstrap peut corriger ça sans casser le thème.
 
 ### Échange n° 4
 
@@ -99,7 +99,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue** (résumé) : masquage de la colonne Référence sous 576 px (`d-none d-sm-table-cell`) ; captures générées avec `npx playwright screenshot --lang fr-FR --viewport-size=L,800`
 - **Réponse rejetée ou modifiée**, avec la raison : aucune ; la relecture n'a relevé aucun écart
 - **Vérification effectuée** (documentation, test dans le navigateur, validateur) : relecture automatisée : diff limité aux 5 lignes de la colonne Référence ; vnu sur les 3 pages (0 message) ; mesures Playwright à 320, 360, 575, 576, 768 et 1280 px (largeur du tableau = largeur du conteneur, boutons « Voir » 4/4 visibles, page sans débordement) ; balayage de 300 à 1400 px (seul défilement interne restant entre 300 et 319 px, page jamais en débordement) ; seuil de repli de la navbar mesuré entre 767 px (bouton affiché) et 768 px (bouton masqué) ; noms accessibles « Voir VP-001 »… inchangés ; liste en sombre forcé à 360 px (aucun contraste sous 4,5:1) ; 9 captures relues à l'œil
-- **Apprentissage** (une phrase, avec vos mots) :
+- **Apprentissage** (une phrase, avec vos mots) : `table-responsive` évite que la page déborde mais peut cacher des colonnes ; masquer une colonne secondaire avec `d-none d-sm-table-cell` est plus lisible sur mobile.
 
 ### Échange n° 5
 
@@ -109,7 +109,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue** (résumé) : detail.html telle que générée
 - **Réponse rejetée ou modifiée**, avec la raison : aucune correction ; 3 remarques facultatives de la relecture non appliquées : « · » absent du `<title>` (titre libre), coupure du titre avec un texte agrandi à 200 % (au-delà du cahier des charges), et les 4 liens « Voir » qui ouvrent tous la fiche VP-001 (page statique unique demandée par l'énoncé)
 - **Vérification effectuée** (documentation, test dans le navigateur, validateur) : relecture automatisée : vnu sur les 4 pages (0 message) ; conformité à la maquette élément par élément ; diff du squelette avec liste.html (seuls le `<title>` et `aria-current` diffèrent) ; liens testés par clic (Voir → detail.html, Emprunter → formulaire.html, Retour → liste.html) ; arbre d'accessibilité (titres h1/h2/h3, termes du `<dl>` lus, « Rakoto · 12/11 au 14/11 ») ; rendu à 320, 360, 768 et 1280 px en clair et en sombre forcé, sans débordement ; contrastes tous ≥ 4,5:1 en clair et en sombre ; 3 captures relues
-- **Apprentissage** (une phrase, avec vos mots) :
+- **Apprentissage** (une phrase, avec vos mots) : Une liste `dl` peut s'afficher sur une ligne avec `d-flex` tout en restant lisible par un lecteur d'écran, grâce à `visually-hidden` et `aria-hidden`.
 
 ### Échange n° 6
 
@@ -119,6 +119,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue** (résumé) : theme.js de 16 lignes et bouton à icônes lune / soleil (SVG Bootstrap Icons), nom accessible fixe « Mode sombre » et état par `aria-pressed`
 - **Réponse rejetée ou modifiée**, avec la raison : première version à texte « Mode sombre » / « Mode clair » remplacée par les icônes à ma demande ; premières captures sombres rejetées (prises pendant la transition CSS de 0,15 s des boutons) et refaites
 - **Vérification effectuée** (documentation, test dans le navigateur, validateur) : relecture automatisée : vnu sur les 4 pages (0 message) ; diff limité au bouton et à la ligne `<script>` sur chaque page, bouton identique sur les 4 pages ; 101 contrôles Playwright sans échec (thème initial clair et sombre, icône visible, `aria-pressed`, nom accessible « Mode sombre », clic, navigation entre pages, rechargement, clavier Tab + Entrée/Espace, valeurs invalides et stockage bloqué, 0 erreur console) ; contraste de 85 textes par thème sur les 4 pages, aucun sous 4,5:1 ; icône du bouton 12,81:1 en clair et 5,51:1 en sombre ; aucun débordement sur 32 mesures (4 pages × 320, 360, 768, 1280 px × 2 thèmes) ; 3 écarts mineurs relevés : 2 commentaires de `theme.js` corrigés (dépendance au bouton signalée en ligne 1, cas réels de stockage refusé en ligne 9), et bordure du bouton à 2,95:1 en sombre laissée telle quelle, car c'est l'icône (5,51:1) qui identifie le bouton et le contour bleu reprend le choix de la partie 3 ; remarque : à partir de 768 px, le bouton est affiché à droite (`order-md-last`) mais reste juste après la marque dans l'ordre de tabulation
+- **Apprentissage** (une phrase, avec vos mots) : Pour un bouton bascule, le nom reste fixe et c'est `aria-pressed` qui dit s'il est activé ; mettre `data-bs-theme` sur `<html>` suffit à passer tout Bootstrap en sombre.
+
+### Échange n° 7
+
+- **Partie / niveau** : Rédaction du journal (questions du TP, apprentissages, sections 6 et 7) / hors niveau
+- **Essai seul avant le prompt** (durée, résultat) : Aucun, brouillons rédigés directement par Claude Code
+- **Prompt envoyé** : « Me proposer dans le chat (pas dans le fichier) des brouillons courts, sur un ton d'étudiant, pour les 3 questions du TP, l'apprentissage de chaque échange, la section 6 (6 réponses) et la section 7 (notion claire, notion floue, 3 lignes candidates que je ne saurais pas expliquer, part d'IA, question pour la séance 2) »
+- **Réponse retenue** (résumé) : 3 réponses aux questions du TP, 6 apprentissages, 6 réponses de la section 6 et le bilan de la section 7, insérés tels que proposés
+- **Réponse rejetée ou modifiée**, avec la raison : section 7 : sur les 3 lignes candidates « que je ne saurais pas expliquer », une seule conservée (seance-01/liste.html, ligne 19), les deux autres retirées à ma demande
+- **Vérification effectuée** (documentation, test dans le navigateur, validateur) : brouillons relus dans le chat avant validation ; réponses recoupées avec les mesures de la séance (seuil de repli mesuré entre 767 et 768 px, dates côte à côte dès 768 px, `bootstrap.min.css` 5.3.3 de 232 800 octets) ; recherche dans le journal confirmant que la ligne retenue (`data-bs-toggle`, `data-bs-target`) n'y est expliquée nulle part
 - **Apprentissage** (une phrase, avec vos mots) :
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
@@ -160,49 +170,51 @@ Pour le défi C (Tailwind), complétez la comparaison :
 
 ## 6. Auto-évaluation finale (sans IA, de mémoire)
 
+> Note : réponses rédigées avec l'aide d'une IA, relues et vérifiées par moi (voir Échange n° 7).
+
 **1. Quatre balises sémantiques de structure et leur rôle**
 
-> 
+> `header` : en-tête du site (marque et navigation) ; `nav` : bloc des liens de navigation principale ; `main` : contenu propre à la page, un seul par page ; `footer` : pied de page (mentions, copyright).
 
 **2. Pourquoi associer `label` et champ avec `for` et `id` ?**
 
-> 
+> Pour que le libellé soit lié au champ : cliquer sur le texte met le focus dans le champ (zone cliquable plus grande), et le lecteur d'écran annonce le libellé quand on arrive sur le champ.
 
 **3. Effet de `col-md-6` à 500 px, puis à 900 px**
 
-> 
+> À 500 px (moins de 768 px), la colonne prend toute la largeur et les éléments s'empilent. À 900 px (768 px ou plus), elle prend la moitié : deux colonnes côte à côte, comme les deux dates du formulaire.
 
 **4. Différence entre `container` et `container-fluid`**
 
-> 
+> `container` a une largeur maximale fixe selon le palier (540, 720, 960, 1140, 1320 px) et il est centré ; `container-fluid` prend toujours 100 % de la largeur.
 
 **5. Priorité entre `style.css` et Bootstrap pour une même propriété**
 
-> 
+> À spécificité égale, la règle chargée en dernier gagne : `style.css` est lié après Bootstrap, donc il l'emporte, sauf si Bootstrap utilise `!important` (les utilitaires comme `d-none`) ou un sélecteur plus spécifique.
 
 **6. Intérêt et coût d'un framework CSS**
 
-> 
+> Intérêt : on a vite un rendu propre, responsive et cohérent (grille, composants, mode sombre) sans écrire de CSS. Coût : un fichier lourd chargé en entier (environ 230 ko pour le CSS minifié), beaucoup de classes dans le HTML, un style qui ressemble aux autres sites Bootstrap, et des limites (le contraste de `btn-outline-primary` a dû être corrigé à la main).
 
 ---
 
 ## 7. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
-- **Question à poser en début de séance 2** :
+- **Une notion maintenant claire** : les paliers de Bootstrap : `md` commence à 768 px, ce qui explique à la fois le repli de la navbar (`navbar-expand-md`) et les dates côte à côte (`col-md-6`) ; on l'a mesuré à 767/768 px.
+- **Une notion encore floue** : les variables CSS de Bootstrap (`--bs-btn-color`, `--bs-primary-text-emphasis`) : je vois que la règle de `style.css` change de couleur selon le thème, mais je ne sais pas encore bien comment `var()` est résolu avec `data-bs-theme`.
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : `seance-01/liste.html`, ligne 19 : `data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation"` (comment le JS de Bootstrap relie le bouton au menu).
+- **Part du travail assistée par l'IA** (estimation en %) : environ 90 % : le code et le journal ont été générés par Claude Code ; ma part : les consignes, les choix (icônes lune/soleil, régénération des captures), la relecture et la validation.
+- **Question à poser en début de séance 2** : faut-il garder la validation HTML (`required`, `type="email"`) si PHP revérifie les données côté serveur, et comment réafficher le formulaire avec les erreurs sans perdre la saisie ?
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Structure d'une page HTML | ☐ | ☐ | ☐ | ☐ |
-| Formulaire HTML | ☐ | ☐ | ☐ | ☐ |
-| CSS (sélecteurs, boîte, priorité) | ☐ | ☐ | ☐ | ☐ |
-| Grille Bootstrap | ☐ | ☐ | ☐ | ☐ |
-| Tests responsive | ☐ | ☐ | ☐ | ☐ |
+| Structure d'une page HTML | ☐ | ☐ | ☒ | ☐ |
+| Formulaire HTML | ☐ | ☐ | ☒ | ☐ |
+| CSS (sélecteurs, boîte, priorité) | ☐ | ☐ | ☒ | ☐ |
+| Grille Bootstrap | ☐ | ☐ | ☒ | ☐ |
+| Tests responsive | ☐ | ☐ | ☒ | ☐ |
 
 ---
 
