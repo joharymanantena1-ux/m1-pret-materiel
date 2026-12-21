@@ -33,7 +33,7 @@ Une ligne par étape, remplie pendant le travail.
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | 16:17 → 16:21 | 1 | Squelette de liste.html complété (`lang="fr"`, `charset="utf-8"`, header, nav, main, footer, lien « Voir » → detail.html) ; 3 équipements ajoutés à VP-001 : PC-001 Ordinateur portable Lenovo ThinkPad E14 (Prêté), AP-001 Appareil photo Canon EOS 250D (En panne), EN-001 Enceinte portable JBL Flip 6 (Disponible) ; index.html créée avec le même head, la même navigation et le même pied de page ; captures : aucune pour cette partie | Aucune bloquante ; le squelette imposé n'a ni `<caption>` ni `scope="col"` sur les `<th>` (relevé en relecture comme simple remarque) | Squelette conservé à l'identique, conformément à la consigne ; vnu : 0 erreur, 0 avertissement |
-| | 2 | | | |
+| 16:24 → 16:28 | 2 | formulaire.html créée sur le même squelette que liste.html (seul le `<title>` change) ; formulaire de l'énoncé placé dans `<main>` ; trous remplis : `name="emprunteur"`, `type="email"`, `type="date"`, `type="submit"` ; liste déroulante complétée avec les 4 équipements de la liste (VP-001, PC-001, AP-001, EN-001) ; captures : aucune pour cette partie | Aucune bloquante ; sans CSS, les champs s'affichent à la suite sur la même ligne (attendu avant Bootstrap) ; messages de validation du navigateur de test en anglais (langue du Chromium headless, pas de la page) | Formulaire laissé conforme à l'énoncé, mise en forme reportée à la partie 3 ; vnu : 0 erreur, 0 avertissement |
 | | 3 | | | |
 | | 4 | | | |
 | | 5 | | | |
@@ -71,12 +71,12 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 2
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt** :
-- **Prompt envoyé** :
-- **Réponse retenue** :
-- **Réponse rejetée ou modifiée** :
-- **Vérification effectuée** :
+- **Partie / niveau** : Partie 2 / niveau 1 (guidé)
+- **Essai seul avant le prompt** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : consigne de la partie 2 dans le prompt de pilotage de la séance : « formulaire.html : même squelette, formulaire de l'énoncé dans main, attributs complétés, liste déroulante avec les 4 équipements »
+- **Réponse retenue** : formulaire.html telle que générée (HTML pur)
+- **Réponse rejetée ou modifiée** : aucune ; la relecture n'a relevé aucun écart
+- **Vérification effectuée** : relecture automatisée : vnu (code de retour 0, aucun message) ; diff du formulaire avec l'énoncé (5 différences, toutes des trous remplis ou les options ajoutées) ; diff `<head>`/`<header>`/`<nav>`/`<footer>` avec liste.html (seul le `<title>` diffère) ; script Playwright : formulaire vide → `checkValidity()` = false, 4 champs en `valueMissing` (emprunteur, email, date_sortie, date_retour) ; e-mail « rakoto » → `typeMismatch`, « rakoto@exemple.mg » → valide ; clic sur chacun des 6 labels → focus sur le champ associé (6/6) ; 4 options identiques aux références et désignations de liste.html ; scrollWidth = clientWidth = 360 à 360 px
 - **Apprentissage** :
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
