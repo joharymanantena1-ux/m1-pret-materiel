@@ -32,7 +32,7 @@ Une ligne par étape, remplie pendant le travail.
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
-| | 1 | | | |
+| 16:17 → 16:21 | 1 | Squelette de liste.html complété (`lang="fr"`, `charset="utf-8"`, header, nav, main, footer, lien « Voir » → detail.html) ; 3 équipements ajoutés à VP-001 : PC-001 Ordinateur portable Lenovo ThinkPad E14 (Prêté), AP-001 Appareil photo Canon EOS 250D (En panne), EN-001 Enceinte portable JBL Flip 6 (Disponible) ; index.html créée avec le même head, la même navigation et le même pied de page ; captures : aucune pour cette partie | Aucune bloquante ; le squelette imposé n'a ni `<caption>` ni `scope="col"` sur les `<th>` (relevé en relecture comme simple remarque) | Squelette conservé à l'identique, conformément à la consigne ; vnu : 0 erreur, 0 avertissement |
 | | 2 | | | |
 | | 3 | | | |
 | | 4 | | | |
@@ -61,12 +61,12 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt** (durée, résultat) :
-- **Prompt envoyé** :
-- **Réponse retenue** (résumé) :
-- **Réponse rejetée ou modifiée**, avec la raison :
-- **Vérification effectuée** (documentation, test dans le navigateur, validateur) :
+- **Partie / niveau** : Partie 1 / niveau 1 (guidé)
+- **Essai seul avant le prompt** (durée, résultat) : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : consigne de la partie 1 dans le prompt de pilotage de la séance : « compléter le squelette de liste.html, garder VP-001, ajouter 3 équipements réalistes (un Prêté, un En panne), créer index.html avec même head, même navigation et même pied de page »
+- **Réponse retenue** (résumé) : liste.html et index.html tels que générés (HTML pur, sans classe ni style)
+- **Réponse rejetée ou modifiée**, avec la raison : aucune modification ; les remarques facultatives de la relecture (ajouter `<caption>` et `scope="col"`, harmoniser « Enregistrer un prêt » / « Nouveau prêt ») n'ont pas été appliquées, car le squelette de l'énoncé doit rester identique
+- **Vérification effectuée** (documentation, test dans le navigateur, validateur) : relecture automatisée : vnu sur liste.html et index.html (code de retour 0, aucun message) ; diff ligne à ligne avec le squelette de l'énoncé (seuls les trous et les 3 lignes ajoutées diffèrent) ; comparaison head/header/nav/footer entre les deux pages (seul le `<title>` diffère) ; capture Playwright à 360 px et mesure scrollWidth = 360 pour clientWidth = 360 (pas de défilement horizontal)
 - **Apprentissage** (une phrase, avec vos mots) :
 
 ### Échange n° 2
@@ -87,7 +87,8 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 | Symptôme ou message | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
-| | | | |
+| Phase 0 : « gh repo create » aurait échoué, le dépôt joharymanantena1-ux/m1-pret-materiel existait déjà sur GitHub (vide : aucune branche, aucun commit) | Dépôt créé avant de recommencer la séance | Dépôt conservé (ni supprimé ni recréé), branché comme remote avec « git remote add origin » puis « git push -u origin main » | Vérifier l'existence du dépôt avec « gh repo view » avant de le créer |
+| Partie 1 (relecture) : le premier script Playwright de mesure du débordement échoue | La version de Playwright trouvée en cache n'avait pas de navigateur installé | Script relancé avec Playwright 1.66.1, dont Chromium est installé | Utiliser la même version de Playwright que celle de « npx playwright install chromium » |
 
 ---
 
