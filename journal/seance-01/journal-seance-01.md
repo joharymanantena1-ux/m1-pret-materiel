@@ -5,10 +5,10 @@
 | **Numéro ETU** | 2404 |
 | **Nom et prénom** | ANDRIANJAFINORO Johary Manantena |
 | **Date** | 21/12/2026 |
-| **Durée réelle** | |
+| **Durée réelle** | 59 min (16:16 → 17:15, de la mise en place au dernier commit de code) |
 | **Dépôt public** | https://github.com/joharymanantena1-ux/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-01/journal-seance-01.md` |
-| **Dernier commit** | |
+| **Dernier commit** | `0d7f062` « Ajouter le mode sombre (défi A) » (dernier commit de code) |
 
 ---
 
@@ -208,9 +208,9 @@ Pour le défi C (Tailwind), complétez la comparaison :
 
 ## 8. Liste de contrôle avant rendu
 
-- [ ] Pages validées sans erreur
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-01/` du dépôt public
-- [ ] Captures à 360, 768 et 1280 px dans `journal/seance-01/captures/`
-- [ ] Sources placées dans `seance-01/`, commits poussés
+- [x] Pages validées sans erreur
+- [x] Numéro ETU renseigné en tête de journal
+- [x] Journal placé dans `journal/seance-01/` du dépôt public
+- [x] Captures à 360, 768 et 1280 px dans `journal/seance-01/captures/`
+- [x] Sources placées dans `seance-01/`, commits poussés
 - [ ] Tag `seance-01` créé et poussé
