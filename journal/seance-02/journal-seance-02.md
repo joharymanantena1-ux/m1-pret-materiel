@@ -31,7 +31,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
-| | 1 | | | |
+| 13:18 → 13:23 | 1 | Trous de l'énoncé remplis : `seance-02/schema.sql` (PRIMARY, UNIQUE, NOT, 'Disponible', REFERENCES), `seance-02/inc/db.php` (sqlite, ERRMODE_EXCEPTION, FETCH_ASSOC), `seance-02/init.php` (exec, fetchColumn). `php init.php` → « Base créée : 4 équipements ». Schéma vérifié avec `sqlite3 data/pret.sqlite '.schema'` : 2 tables + table interne `sqlite_sequence` ; 4 équipements, 3 prêts. Seconde exécution : même message, ni erreur ni doublon ; tables supprimées (`DROP TABLE IF EXISTS`) puis recréées, id repartis de 1 ; une donnée ajoutée entre-temps serait perdue. `data/pret.sqlite` créé, absent de `git status` (règle `data/*.sqlite` de `seance-02/.gitignore`). | Aucune erreur PHP ou SQL. Point d'attention : la table `sqlite_sequence` apparaît dans `.schema` alors qu'elle n'est pas dans `schema.sql`. | C'est la table interne de SQLite pour `AUTOINCREMENT`. |
 | | 2 | | | |
 | | 3 | | | |
 | | 4 | | | |
@@ -102,12 +102,12 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt** (durée, résultat) :
-- **Prompt envoyé** :
-- **Réponse retenue** (résumé) :
-- **Réponse rejetée ou modifiée**, avec la raison :
-- **Vérification effectuée** (documentation PHP, test dans le navigateur, relecture du code) :
+- **Partie / niveau** : Partie 1 · niveau 1 (guidé)
+- **Essai seul avant le prompt** (durée, résultat) : Aucun, code généré directement par Claude Code.
+- **Prompt envoyé** : (résumé) Compléter les trous de `seance-02/schema.sql`, `seance-02/inc/db.php` et `seance-02/init.php` selon les blocs de l'énoncé, lancer `php init.php` deux fois, puis vérifier le schéma réel de la base.
+- **Réponse retenue** (résumé) : Les trois fichiers complétés avec les mots attendus (`schema.sql` : PRIMARY, UNIQUE, NOT, 'Disponible', REFERENCES ; `db.php` : sqlite, ERRMODE_EXCEPTION, FETCH_ASSOC ; `init.php` : exec, fetchColumn). Base créée avec 4 équipements et 3 prêts. Seconde exécution sans erreur ni doublon.
+- **Réponse rejetée ou modifiée**, avec la raison : Aucune, code conforme dès la première version.
+- **Vérification effectuée** (documentation PHP, test dans le navigateur, relecture du code) : Comparaison ligne à ligne avec les blocs de l'énoncé (`diff`). `php -l` sur `db.php` et `init.php`. `php init.php` lancé deux fois dans une copie du dossier. Contrôle du schéma et des contraintes par PDO : violations du CHECK sur `etat`, du UNIQUE sur `reference`, d'un NOT NULL et de la clé étrangère toutes refusées, dans une transaction annulée. Lecture de `.gitignore`. `git check-ignore` sur `data/pret.sqlite` : règle `seance-02/.gitignore:1` (`data/*.sqlite`). Aucun écart.
 - **Apprentissage** (une phrase, avec vos mots) :
 
 ### Échange n° 2
