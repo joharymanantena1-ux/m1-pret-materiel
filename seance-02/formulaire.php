@@ -99,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (!$erreurs) {
-            header('Location: liste.php');
+            header('Location: detail.php?id=' . (int) $saisie['equipement']);
             exit;
         }
     }
