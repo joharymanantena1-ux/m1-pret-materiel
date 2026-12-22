@@ -43,23 +43,23 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 **Partie 1 : quelle différence de comportement entre `php init.php` lancé une première fois et une seconde fois ? Quel rôle joue `PDO::ERRMODE_EXCEPTION` ? Pourquoi le fichier `.sqlite` n'est-il pas versionné ?**
 
-> Réponse :
+> Réponse : La première fois, `init.php` crée `data/pret.sqlite` et affiche « Base créée : 4 équipements ». La deuxième fois, même message, sans erreur ni doublon : `schema.sql` commence par `DROP TABLE IF EXISTS`, donc les tables sont supprimées puis recréées et les id repartent de 1 ; tout ce qui a été ajouté entre-temps est perdu. `ERRMODE_EXCEPTION` fait lever une `PDOException` dès qu'une requête échoue au lieu de renvoyer `false` sans rien dire : on voit l'erreur tout de suite. Le `.sqlite` n'est pas versionné parce que c'est une donnée générée (`init.php` la recrée) qui change à chaque test ; la mettre dans git mélangerait mes données locales au dépôt.
 
 **Partie 2 : quelle différence entre `<?= ... ?>` et `<?php echo ... ?>` ? Pourquoi `(int)` devant `$eq['id']` ?**
 
-> Réponse :
+> Réponse : `<?= … ?>` est le raccourci de `<?php echo … ?>` : même résultat, plus court dans le HTML. `(int)` force l'id en nombre entier : seul un nombre peut se retrouver dans l'URL du lien `detail.php?id=`.
 
 **Partie 3 : que se passe-t-il à l'actualisation (F5) après un enregistrement ? Le résultat serait-il le même sans redirection ?**
 
-> Réponse :
+> Réponse : Après l'enregistrement, on est redirigé vers une page en GET ; F5 recharge seulement cette page, le prêt n'est pas renvoyé (4 prêts avant et après). Sans redirection, F5 renverrait le POST : ici on aurait eu « L'équipement choisi n'est pas disponible » alors que le prêt était bien enregistré, et avec un autre formulaire, un doublon.
 
 **Partie 5 : combien de lignes étaient identiques entre vos pages avant la factorisation ? Quelle différence entre `include` et `require` ? Qu'y a-t-il de fragile dans le partage de variables entre fichiers ?**
 
-> Réponse :
+> Réponse : 39 lignes strictement identiques par page (28 dans l'en-tête, 11 dans le pied), soit 156 sur les 4 pages ; 4 autres lignes ne changeaient que par le titre ou le lien actif. Si le fichier manque, `require` arrête le script avec une erreur fatale, `include` affiche un warning et continue. Fragile : `header.php` utilise `$titre` et `$pageActive` sans qu'on voie d'où elles viennent ; si une page oublie de les définir, on a un warning ou un mauvais titre. En plus, `<main>` est ouvert dans un fichier et fermé dans un autre.
 
 **Partie 6 : une requête préparée suffit-elle à elle seule à protéger l'application ? L'échappement HTML et la requête préparée sont-ils interchangeables ?**
 
-> Réponse :
+> Réponse : Non. La requête préparée protège seulement la requête SQL : dans l'expérience B, le nom `<script>…` a été enregistré tel quel par une requête préparée, puis exécuté à l'affichage. `e()` protège l'affichage, pas la requête. Les deux ne sont pas interchangeables : il faut les deux, la requête préparée pour la base et l'échappement pour la page.
 
 ---
 
@@ -108,7 +108,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue** (résumé) : Les trois fichiers complétés avec les mots attendus (`schema.sql` : PRIMARY, UNIQUE, NOT, 'Disponible', REFERENCES ; `db.php` : sqlite, ERRMODE_EXCEPTION, FETCH_ASSOC ; `init.php` : exec, fetchColumn). Base créée avec 4 équipements et 3 prêts. Seconde exécution sans erreur ni doublon.
 - **Réponse rejetée ou modifiée**, avec la raison : Aucune, code conforme dès la première version.
 - **Vérification effectuée** (documentation PHP, test dans le navigateur, relecture du code) : Comparaison ligne à ligne avec les blocs de l'énoncé (`diff`). `php -l` sur `db.php` et `init.php`. `php init.php` lancé deux fois dans une copie du dossier. Contrôle du schéma et des contraintes par PDO : violations du CHECK sur `etat`, du UNIQUE sur `reference`, d'un NOT NULL et de la clé étrangère toutes refusées, dans une transaction annulée. Lecture de `.gitignore`. `git check-ignore` sur `data/pret.sqlite` : règle `seance-02/.gitignore:1` (`data/*.sqlite`). Aucun écart.
-- **Apprentissage** (une phrase, avec vos mots) :
+- **Apprentissage** (une phrase, avec vos mots) : Grâce au `DROP TABLE IF EXISTS`, `init.php` remet toujours la base dans le même état, mais je perds mes données de test.
 
 ### Échange n° 2
 
@@ -118,7 +118,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue** : `liste.php` avec les trous remplis (query, fetchAll, e, e, etat), pastille d'état choisie par `match`, lien Voir avec `(int)`, ligne « Aucun équipement » et compteur réel. `index.php` avec les indicateurs en une requête (`COUNT`, `SUM`), les prêts en cours par jointure `prets`/`equipements`, la date du jour prise dans SQLite et les dates au format JJ/MM/AAAA via `dateFr()`. Éléments inventés de l'interface améliorée retirés.
 - **Réponse rejetée ou modifiée** : 8 affichages `<?= … ?>` sans `e()` ni `(int)` (compteurs, classe de la pastille, dates formatées, accords singulier/pluriel), relevés à la relecture. Corrigés par ajout de `(int)` ou `e()`.
 - **Vérification effectuée** : `php -l` des 2 pages. HTML produit récupéré par `curl` et validé par vnu (0 erreur). Script Playwright de rendu clair/sombre à 360, 768 et 1280 px : aucun débordement, contraste minimal 4,5:1. Comparaison de tout le texte affiché avec le contenu réel de la base. Recherche de concaténation de `$_GET`/`$_POST` dans du SQL : aucune. Revue de chaque `<?=` : 23, tous protégés.
-- **Apprentissage** :
+- **Apprentissage** : Tout ce qui est affiché doit passer par `e()` ou `(int)`, même un compteur ou une date qui semble sans danger.
 
 ### Échange n° 3
 
@@ -128,7 +128,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue** : `formulaire.php` avec tout le traitement dans le bloc PHP du haut, liste des équipements « Disponible » lue en base, présélection par `?equipement=N`, validation serveur (`FILTER_VALIDATE_EMAIL`, `DateTime::createFromFormat`, équipement relu en base), alerte avec toutes les erreurs et saisie conservée, transaction `INSERT` + `UPDATE` avec `rollBack`, requêtes préparées, 15 `<?=` protégés, redirection `header('Location: liste.php')` puis `exit`. Options statiques et adresse d'exemple inventée retirées.
 - **Réponse rejetée ou modifiée** : Réaffichage des dates invalides abandonné après l'erreur vnu (section 6) : une date mal formée n'est plus réinjectée dans `value`, le champ est vidé et marqué `is-invalid`.
 - **Vérification effectuée** : `php -l`. vnu : 0 erreur sur `formulaire.php`, `formulaire.php?equipement=3` et les pages d'erreur après POST. Rendu Playwright clair/sombre à 360, 768 et 1280 px : aucun débordement, contraste minimal 4,5:1. Revue des 9 points du cahier des charges. Revue des 15 `<?=`. 6 tests réels avec Playwright et `curl` (section 3).
-- **Apprentissage** :
+- **Apprentissage** : La validation côté serveur est indispensable : le navigateur se contourne, comme avec l'option modifiée en id 2.
 
 ### Échange n° 4
 
@@ -138,7 +138,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue** : `detail.php` avec l'id validé par `filter_var` (`FILTER_VALIDATE_INT`, `min_range` 1), fiche (référence, désignation, pastille d'état), historique par requête préparée du plus récent au plus ancien, pastille « En cours » sans retour effectif, « Aucun prêt enregistré » si vide, `http_response_code(404)` avant toute sortie avec alerte « Équipement introuvable », bouton « Emprunter » seulement si « Disponible », 17 `<?=` protégés. Redirection de `formulaire.php` après succès modifiée vers `detail.php?id=N`. Contenu codé en dur de la séance 1 retiré.
 - **Réponse rejetée ou modifiée** : Aucune, pas d'écart à la relecture.
 - **Vérification effectuée** : `php -l`. Codes HTTP avec `curl -i` : id=1 à 4 → 200 ; id=999, abc, id[]=1, sans id, 0, -1, 1.5 → 404. vnu : 0 erreur sur id=1, 2, 3 et 999. Rendu Playwright clair/sombre à 360, 768 et 1280 px : aucun débordement. Contrôle des 5 points du cahier des charges. Comparaison du texte affiché avec la base. Revue des 17 `<?=`. Redirection testée sur une copie : POST valide → 302 `Location: detail.php?id=3`, fiche avec le nouveau prêt en tête « En cours » et sans bouton Emprunter.
-- **Apprentissage** :
+- **Apprentissage** : Un id venant de l'URL doit être validé, et un équipement introuvable doit renvoyer un vrai code 404, pas seulement un message.
 
 ### Échange n° 5
 
@@ -148,7 +148,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue** : `inc/header.php` et `inc/footer.php` créés. `$titre` (échappé avec `e()`), `$pageActive` et `$ariaCurrent` (facultative) définies par chaque page avant l'inclusion. `require __DIR__ . '/inc/header.php'` et `'/inc/footer.php'` dans les 4 pages ; `header()` et `http_response_code(404)` gardés avant l'inclusion. Pages raccourcies : index 167 → 128 lignes, liste 97 → 58, formulaire 252 → 213, detail 159 → 122.
 - **Réponse rejetée ou modifiée** : Aucune, pas d'écart à la relecture.
 - **Vérification effectuée** : `php -l` des 6 fichiers. Comparaison du HTML produit avant/après (`diff`). vnu : 0 erreur sur les 5 URL. Rendu Playwright clair/sombre à 360, 768 et 1280 px sur les 4 pages : tout correct. Plus aucun HTML commun dupliqué dans les pages. Liens actifs et titres vérifiés sur chaque page. 7 `<?=` de `header.php`, tous via `e()`. Redirection POST testée sur une copie : 302 vers `detail.php?id=3`.
-- **Apprentissage** :
+- **Apprentissage** : `require` évite de recopier 39 lignes par page, mais les variables partagées créent une dépendance cachée entre les fichiers.
 
 ### Échange n° 6
 
@@ -158,7 +158,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue** : Recherche GET dans `liste.php` (formulaire `role="search"`, champ `q` conservé avec `e()`, compteur de résultats, lien « Effacer ») avec requête préparée `LIKE ?` et valeur `'%' . $q . '%'`. Échappement `e()` conservé sur le nom de l'emprunteur dans `detail.php`.
 - **Réponse rejetée ou modifiée** : Versions vulnérables volontairement temporaires (requête concaténée dans `liste.php`, `<?= $pret['emprunteur'] ?>` sans `e()` dans `detail.php`), remplacées par les corrections après les expériences ; jamais commitées.
 - **Vérification effectuée** : `php -l` des 8 fichiers. Recherche de toute concaténation de `$q`, `$_GET` ou `$_POST` dans du SQL : aucune ; code vulnérable résiduel : aucun. `detail.php` comparé à la sauvegarde : identique. Tests réels de la recherche : `Rasp`, `' OR '1'='1`, `'`, `q[]=x`, sans `q`, `<b>x</b>` échappé. vnu : 0 erreur. Rendu Playwright clair/sombre à 360, 768 et 1280 px : tout correct. 13 `<?=` de `liste.php` protégés. Lecture des 4 captures.
-- **Apprentissage** :
+- **Apprentissage** : La requête préparée protège la base, `e()` protège la page : ce sont deux protections différentes.
 
 ### Échange n° 7
 
@@ -168,6 +168,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue** : Liste blanche `$colonnesTri`, sens `asc`/`desc` contrôlé, `ORDER BY` construit uniquement avec les textes de la liste blanche, `COUNT(*)` préparé avec le même filtre, page bornée, `LIMIT ? OFFSET ?` liés avec `PDO::PARAM_INT`, `urlListe()` avec `http_build_query` et URL échappées, en-têtes de tri cliquables avec `aria-sort`, pagination Bootstrap, 28 `<?=` protégés.
 - **Réponse rejetée ou modifiée** : URL de capture changée : page 3 au lieu de page 2, car sur `…&page=2` la pagination dépassait de 2 px la fenêtre de 800 px.
 - **Vérification effectuée** : `php -l`. Revue du code (liste blanche, `bindValue` entiers, `COUNT` préparé, bornage, URL échappées, 28 `<?=`). Tests réels par `curl` et parcours Playwright (recherche, Suivant, clic sur un en-tête, Effacer). vnu : 0 erreur. Rendu clair/sombre à 360, 768 et 1280 px : tout correct. Non-régression des autres pages. Structure de `seance-02` conforme (pas de `retour.php`). Lecture des 2 captures.
+- **Apprentissage** : On ne peut pas lier un nom de colonne dans ORDER BY, d'où la liste blanche, alors que LIMIT et OFFSET se lient comme des entiers.
+
+### Échange n° 8
+
+- **Partie / niveau** : Rédaction du journal (questions du TP, apprentissages, sections 8 et 9)
+- **Essai seul avant le prompt** : Aucun, brouillons générés directement par Claude Code.
+- **Prompt envoyé** : (résumé) Proposer des brouillons courts, au ton d'étudiant, pour les 5 questions du TP, l'« Apprentissage » de chaque échange, la section 8 et la section 9, à partir de ce qui s'est réellement passé pendant la séance (journal, code, captures).
+- **Réponse retenue** : Brouillons des questions du TP, des apprentissages et de la section 9 ; une seule ligne « que je ne saurais pas expliquer » gardée (candidate n° 1, `seance-02/liste.php`, ligne 9).
+- **Réponse rejetée ou modifiée** : Réponses de la section 8 remplacées par ma propre rédaction ; candidates n° 2 et 3 de la ligne non expliquée écartées ; « Écrire du SQL » mis en colonne 4 dans le niveau perçu après la séance.
+- **Vérification effectuée** : Relecture par moi et comparaison avec ce qui s'est réellement passé pendant la séance (tests de la section 3, expériences de la section 4, code de `seance-02/`).
 - **Apprentissage** :
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
@@ -197,53 +207,55 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 ## 8. Auto-évaluation finale (sans IA, de mémoire)
 
+> Note : réponses rédigées avec l'aide d'une IA, relues et vérifiées par moi (voir Échange n° 8).
+
 **1. Différence entre GET et POST, avec un usage de chacun dans l'application**
 
-> 
+> GET envoie les données dans l'URL (visibles, rechargeables) pour lire ou chercher : detail.php?id=1, liste.php?q=Rasp. POST les envoie dans le corps de la requête pour créer ou modifier : l'envoi du formulaire de prêt.
 
 **2. Pourquoi une requête préparée plutôt qu'une concaténation ?**
 
-> 
+> La requête préparée sépare la structure SQL des données : la saisie reste une simple valeur et ne peut pas modifier la requête. Elle protège de l'injection SQL et évite les erreurs dues aux apostrophes.
 
 **3. Rôle de `htmlspecialchars`, et faille évitée**
 
-> 
+> htmlspecialchars convertit < > & " ' en entités HTML : le navigateur affiche le texte au lieu de l'interpréter. Il évite la faille XSS (injection de JavaScript dans la page).
 
 **4. Pourquoi rediriger après un POST réussi ?**
 
-> 
+> Après un POST réussi, on redirige vers une page en GET (modèle Post-Redirect-Get) : un F5 ne renvoie pas le formulaire et ne crée pas de doublon.
 
 **5. Différence entre `include` et `require`**
 
-> 
+> Si le fichier est introuvable, include affiche un warning et continue, require provoque une erreur fatale et arrête le script. require pour l'indispensable (inc/db.php), include pour l'optionnel.
 
 **6. Deux défauts de l'organisation actuelle du code (une page, un fichier)**
 
-> 
+> Mélange des responsabilités : SQL, logique et HTML dans le même fichier (liste.php). Duplication : code répété d'une page à l'autre (dateFr(), pastilles d'état), donc chaque changement oblige à modifier plusieurs pages.
 
 ---
 
 ## 9. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
+- **Une notion maintenant claire** : requête préparée contre concaténation : la même recherche `' OR '1'='1` donnait 4 résultats d'un côté et 0 de l'autre.
+- **Une notion encore floue** : à quel moment PHP envoie les en-têtes HTTP : pourquoi une simple ligne vide après `?>` (ajoutée par mon éditeur) peut empêcher `header()` de fonctionner.
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : `seance-02/liste.php`, ligne 9 : `$parametres = array_filter($parametres, fn ($valeur) => $valeur !== '');`
+- **Part du travail assistée par l'IA** (estimation en %) : environ 90 % (code, tests et journal factuel produits avec Claude Code ; mon travail : choix du défi C et de ses règles, relecture et validation de chaque étape).
 - **Trois répétitions ou défauts repérés dans mon code actuel** (pour la séance 3) :
-  1.
-  2.
-  3.
-- **Question à poser en début de séance 3** :
+  1. SQL au milieu des pages : 14 appels `prepare`/`query` répartis dans les 4 pages ; `liste.php` enchaîne `COUNT`, requête paginée, construction des liens et HTML dans un seul fichier.
+  2. Logique recopiée : `dateFr()` définie deux fois (`index.php:5`, `detail.php:5`), le `match` des pastilles d'état aussi (`liste.php:97`, `detail.php:36`), `SELECT date('now', 'localtime')` dans `index.php:13` et `formulaire.php:119`.
+  3. Liens et noms de fichiers écrits à la main un peu partout : `'liste.php'` et `'detail.php?id='` dans `inc/header.php:29`, `detail.php:53` et `:56`, `index.php:123`, `liste.php:10` et `:108`, `formulaire.php:102` ; renommer une page oblige à tout reprendre, et `header.php` dépend de variables définies ailleurs.
+- **Question à poser en début de séance 3** : Comment sortir les requêtes SQL des pages, par exemple dans des fonctions ou des fichiers dédiés, sans tout réécrire ?
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☐ | ☐ |
-| Connexion et requêtes avec PDO | ☐ | ☐ | ☐ | ☐ |
-| Requêtes préparées | ☐ | ☐ | ☐ | ☐ |
-| Traitement d'un formulaire POST | ☐ | ☐ | ☐ | ☐ |
-| Échappement et failles XSS | ☐ | ☐ | ☐ | ☐ |
+| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☐ | ☑ |
+| Connexion et requêtes avec PDO | ☐ | ☐ | ☑ | ☐ |
+| Requêtes préparées | ☐ | ☐ | ☑ | ☐ |
+| Traitement d'un formulaire POST | ☐ | ☐ | ☑ | ☐ |
+| Échappement et failles XSS | ☐ | ☐ | ☑ | ☐ |
 
 ---
 
