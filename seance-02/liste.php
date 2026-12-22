@@ -1,3 +1,11 @@
+<?php
+  require __DIR__ . '/inc/db.php';
+
+  $pdo = connecter();
+  $equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetchAll();
+  $nb = count($equipements);
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -33,30 +41,9 @@
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
       <div>
         <h2 class="mb-1">Équipements</h2>
-        <p class="text-body-secondary mb-0">Inventaire du service informatique · 8&nbsp;équipements</p>
+        <p class="text-body-secondary mb-0"><?= (int) $nb ?>&nbsp;<?= e($nb > 1 ? 'équipements' : 'équipement') ?></p>
       </div>
       <a class="btn btn-primary" href="formulaire.php">Nouveau prêt</a>
-    </div>
-
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-      <form class="d-flex flex-wrap gap-2" action="liste.php" method="get" role="search" aria-label="Rechercher dans l'inventaire">
-        <label for="recherche" class="visually-hidden">Rechercher un équipement</label>
-        <input type="search" class="form-control form-control-sm w-auto" id="recherche" name="q" placeholder="Réf., marque, modèle">
-        <label for="filtre-etat" class="visually-hidden">État</label>
-        <select class="form-select form-select-sm w-auto" id="filtre-etat" name="etat">
-          <option value="">Tous les états</option>
-          <option value="disponible">Disponible</option>
-          <option value="prete">Prêté</option>
-          <option value="en-panne">En panne</option>
-        </select>
-        <button type="submit" class="btn btn-sm btn-outline-primary">Filtrer</button>
-      </form>
-      <div class="btn-group btn-group-sm" role="group" aria-label="Filtres rapides par état">
-        <a class="btn btn-outline-primary active" aria-current="page" href="liste.php">Tous</a>
-        <a class="btn btn-outline-primary" href="liste.php?etat=disponible">Disponibles</a>
-        <a class="btn btn-outline-primary" href="liste.php?etat=prete">Prêtés</a>
-        <a class="btn btn-outline-primary" href="liste.php?etat=en-panne">En panne</a>
-      </div>
     </div>
 
     <div class="card overflow-hidden">
@@ -66,77 +53,33 @@
             <tr>
               <th scope="col" class="d-none d-sm-table-cell">Référence</th>
               <th scope="col">Désignation</th>
-              <th scope="col" class="d-none d-md-table-cell">Emplacement</th>
               <th scope="col">État</th>
-              <th scope="col" class="d-none d-md-table-cell">Retour prévu</th>
               <th scope="col" class="text-end">Action</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td class="font-monospace d-none d-sm-table-cell">VP-001</td>
-              <td>Vidéoprojecteur Epson EB-W51<div class="small text-body-secondary"><span class="font-monospace d-sm-none">VP-001 · </span>Audiovisuel</div></td>
-              <td class="d-none d-md-table-cell">Salle B12</td>
-              <td><span class="badge rounded-pill text-bg-success">Disponible</span></td>
-              <td class="d-none d-md-table-cell text-body-secondary"><span aria-hidden="true">—</span><span class="visually-hidden">Aucun</span></td>
-              <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="detail.php">Voir<span class="visually-hidden"> VP-001</span></a></td>
-            </tr>
-            <tr>
-              <td class="font-monospace d-none d-sm-table-cell">VP-002</td>
-              <td>Vidéoprojecteur BenQ MW560<div class="small text-body-secondary"><span class="font-monospace d-sm-none">VP-002 · </span>Audiovisuel</div></td>
-              <td class="d-none d-md-table-cell">Salle B14</td>
-              <td><span class="badge rounded-pill text-bg-warning">Prêté</span></td>
-              <td class="d-none d-md-table-cell"><time datetime="2026-12-23">23/12/2026</time></td>
-              <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="detail.php">Voir<span class="visually-hidden"> VP-002</span></a></td>
-            </tr>
-            <tr>
-              <td class="font-monospace d-none d-sm-table-cell">PC-001</td>
-              <td>Ordinateur portable Lenovo ThinkPad E14<div class="small text-body-secondary"><span class="font-monospace d-sm-none">PC-001 · </span>Informatique</div></td>
-              <td class="d-none d-md-table-cell">Bureau IT</td>
-              <td><span class="badge rounded-pill text-bg-warning">Prêté</span></td>
-              <td class="d-none d-md-table-cell"><time datetime="2026-12-18">18/12/2026</time> <span class="badge rounded-pill text-danger-emphasis bg-danger-subtle border border-danger-subtle">En retard</span></td>
-              <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="detail.php">Voir<span class="visually-hidden"> PC-001</span></a></td>
-            </tr>
-            <tr>
-              <td class="font-monospace d-none d-sm-table-cell">PC-002</td>
-              <td>Ordinateur portable Dell Latitude 5440<div class="small text-body-secondary"><span class="font-monospace d-sm-none">PC-002 · </span>Informatique</div></td>
-              <td class="d-none d-md-table-cell">Bureau IT</td>
-              <td><span class="badge rounded-pill text-bg-success">Disponible</span></td>
-              <td class="d-none d-md-table-cell text-body-secondary"><span aria-hidden="true">—</span><span class="visually-hidden">Aucun</span></td>
-              <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="detail.php">Voir<span class="visually-hidden"> PC-002</span></a></td>
-            </tr>
-            <tr>
-              <td class="font-monospace d-none d-sm-table-cell">AP-001</td>
-              <td>Appareil photo Canon EOS 250D<div class="small text-body-secondary"><span class="font-monospace d-sm-none">AP-001 · </span>Audiovisuel</div></td>
-              <td class="d-none d-md-table-cell">Bureau IT</td>
-              <td><span class="badge rounded-pill text-bg-danger">En panne</span></td>
-              <td class="d-none d-md-table-cell text-body-secondary"><span aria-hidden="true">—</span><span class="visually-hidden">Aucun</span></td>
-              <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="detail.php">Voir<span class="visually-hidden"> AP-001</span></a></td>
-            </tr>
-            <tr>
-              <td class="font-monospace d-none d-sm-table-cell">EN-001</td>
-              <td>Enceinte portable JBL Flip 6<div class="small text-body-secondary"><span class="font-monospace d-sm-none">EN-001 · </span>Audiovisuel</div></td>
-              <td class="d-none d-md-table-cell">Salle B14</td>
-              <td><span class="badge rounded-pill text-bg-success">Disponible</span></td>
-              <td class="d-none d-md-table-cell text-body-secondary"><span aria-hidden="true">—</span><span class="visually-hidden">Aucun</span></td>
-              <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="detail.php">Voir<span class="visually-hidden"> EN-001</span></a></td>
-            </tr>
-            <tr>
-              <td class="font-monospace d-none d-sm-table-cell">RS-001</td>
-              <td>Switch Cisco Catalyst 2960-X 24 ports<div class="small text-body-secondary"><span class="font-monospace d-sm-none">RS-001 · </span>Réseau</div></td>
-              <td class="d-none d-md-table-cell">Labo réseau</td>
-              <td><span class="badge rounded-pill text-bg-warning">Prêté</span></td>
-              <td class="d-none d-md-table-cell"><time datetime="2027-01-02">02/01/2027</time></td>
-              <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="detail.php">Voir<span class="visually-hidden"> RS-001</span></a></td>
-            </tr>
-            <tr>
-              <td class="font-monospace d-none d-sm-table-cell">RS-002</td>
-              <td>Routeur MikroTik hEX RB750Gr3<div class="small text-body-secondary"><span class="font-monospace d-sm-none">RS-002 · </span>Réseau</div></td>
-              <td class="d-none d-md-table-cell">Labo réseau</td>
-              <td><span class="badge rounded-pill text-bg-success">Disponible</span></td>
-              <td class="d-none d-md-table-cell text-body-secondary"><span aria-hidden="true">—</span><span class="visually-hidden">Aucun</span></td>
-              <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="detail.php">Voir<span class="visually-hidden"> RS-002</span></a></td>
-            </tr>
+            <?php foreach ($equipements as $eq): ?>
+              <?php
+              // Classe choisie dans une liste fermée : un état inattendu garde une pastille neutre
+              $classe = match ($eq['etat']) {
+                  'Disponible' => 'text-bg-success',
+                  'Prêté'      => 'text-bg-warning',
+                  'En panne'   => 'text-bg-danger',
+                  default      => 'text-bg-secondary',
+              };
+              ?>
+              <tr>
+                <td class="font-monospace d-none d-sm-table-cell"><?= e($eq['reference']) ?></td>
+                <td><?= e($eq['designation']) ?><div class="small text-body-secondary font-monospace d-sm-none"><?= e($eq['reference']) ?></div></td>
+                <td><span class="badge rounded-pill <?= e($classe) ?>"><?= e($eq['etat']) ?></span></td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="detail.php?id=<?= (int) $eq['id'] ?>">Voir<span class="visually-hidden"> <?= e($eq['reference']) ?></span></a></td>
+              </tr>
+            <?php endforeach; ?>
+            <?php if (!$equipements): ?>
+              <tr>
+                <td colspan="4" class="text-center text-body-secondary py-4">Aucun équipement</td>
+              </tr>
+            <?php endif; ?>
           </tbody>
         </table>
       </div>

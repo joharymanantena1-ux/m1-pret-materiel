@@ -32,7 +32,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | 13:18 → 13:23 | 1 | Trous de l'énoncé remplis : `seance-02/schema.sql` (PRIMARY, UNIQUE, NOT, 'Disponible', REFERENCES), `seance-02/inc/db.php` (sqlite, ERRMODE_EXCEPTION, FETCH_ASSOC), `seance-02/init.php` (exec, fetchColumn). `php init.php` → « Base créée : 4 équipements ». Schéma vérifié avec `sqlite3 data/pret.sqlite '.schema'` : 2 tables + table interne `sqlite_sequence` ; 4 équipements, 3 prêts. Seconde exécution : même message, ni erreur ni doublon ; tables supprimées (`DROP TABLE IF EXISTS`) puis recréées, id repartis de 1 ; une donnée ajoutée entre-temps serait perdue. `data/pret.sqlite` créé, absent de `git status` (règle `data/*.sqlite` de `seance-02/.gitignore`). | Aucune erreur PHP ou SQL. Point d'attention : la table `sqlite_sequence` apparaît dans `.schema` alors qu'elle n'est pas dans `schema.sql`. | C'est la table interne de SQLite pour `AUTOINCREMENT`. |
-| | 2 | | | |
+| 13:23 → 13:33 | 2 | Point de départ : interface améliorée pour l'accueil et la liste ; formulaire et fiche repris de la séance 1. `liste.php` : code de l'énoncé, trous remplis (query, fetchAll, e, e, etat) ; colonnes Référence, Désignation, État (pastille), Action (Voir → `detail.php?id=N` avec `(int)`) ; pastille choisie par un `match` sur l'état (Disponible → vert, Prêté → jaune, En panne → rouge, sinon gris) ; ligne « Aucun équipement » si la liste est vide ; compteur réel (4 équipements). `index.php` : indicateurs Total, Disponibles, Prêtés, En panne en une requête (`COUNT` et `SUM`), affichés 4/2/1/1 ; « Prêts en cours » par jointure `prets`/`equipements` avec `date_retour_effective IS NULL` → Hery, PC-014 Ordinateur portable, retour prévu 20/12/2026, badge « En retard » ; date du jour prise dans SQLite (`date('now','localtime')`) car PHP est réglé sur UTC alors que le système est en UTC+3 ; dates affichées JJ/MM/AAAA par une petite fonction `dateFr()` dans la page. Retirés car absents de la base : dans `liste.php`, texte « Inventaire du service informatique », barre d'outils (recherche, select État, boutons de filtre), colonnes Emplacement et Retour prévu, catégories, 8 lignes statiques avec marques et modèles inventés ; dans `index.php`, date figée, indicateurs figés 8/4/3/1, 3 prêts fictifs (noms, marques). Captures (`journal/seance-02/captures/`) : `liste-360.png`, `liste-1280.png`, `liste-sombre-1280.png`. | Le relecteur a relevé 8 affichages `<?= … ?>` sans `e()` ni `(int)` (compteurs, classe de la pastille, dates formatées, accords singulier/pluriel). Autre point : le formateur de l'éditeur a réindenté le bloc PHP d'en-tête et ajouté une ligne vide après `?>`, d'où un saut de ligne avant `<!DOCTYPE html>` dans le HTML produit. | Ajout de `(int)` ou `e()` sur les 8 ; contrôle par une liste de tous les `<?=` (23, tous protégés). Le saut de ligne est sans effet (vnu : 0 erreur), mais `header()` devra rester avant toute sortie en partie 3. |
 | | 3 | | | |
 | | 4 | | | |
 | | 5 | | | |
@@ -112,12 +112,12 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 2
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt** :
-- **Prompt envoyé** :
-- **Réponse retenue** :
-- **Réponse rejetée ou modifiée** :
-- **Vérification effectuée** :
+- **Partie / niveau** : Partie 2 · niveau 1 (guidé)
+- **Essai seul avant le prompt** : Aucun, code généré directement par Claude Code.
+- **Prompt envoyé** : (résumé) Compléter `liste.php` avec le code de l'énoncé et relier `index.php` à la base, en partant de l'interface améliorée de la séance 1 pour l'accueil et la liste, sans contenu inventé : retirer tout ce qui n'existe pas dans la base.
+- **Réponse retenue** : `liste.php` avec les trous remplis (query, fetchAll, e, e, etat), pastille d'état choisie par `match`, lien Voir avec `(int)`, ligne « Aucun équipement » et compteur réel. `index.php` avec les indicateurs en une requête (`COUNT`, `SUM`), les prêts en cours par jointure `prets`/`equipements`, la date du jour prise dans SQLite et les dates au format JJ/MM/AAAA via `dateFr()`. Éléments inventés de l'interface améliorée retirés.
+- **Réponse rejetée ou modifiée** : 8 affichages `<?= … ?>` sans `e()` ni `(int)` (compteurs, classe de la pastille, dates formatées, accords singulier/pluriel), relevés à la relecture. Corrigés par ajout de `(int)` ou `e()`.
+- **Vérification effectuée** : `php -l` des 2 pages. HTML produit récupéré par `curl` et validé par vnu (0 erreur). Script Playwright de rendu clair/sombre à 360, 768 et 1280 px : aucun débordement, contraste minimal 4,5:1. Comparaison de tout le texte affiché avec le contenu réel de la base. Recherche de concaténation de `$_GET`/`$_POST` dans du SQL : aucune. Revue de chaque `<?=` : 23, tous protégés.
 - **Apprentissage** :
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*

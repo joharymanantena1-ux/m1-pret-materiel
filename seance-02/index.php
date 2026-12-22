@@ -1,3 +1,42 @@
+<?php
+  require __DIR__ . '/inc/db.php';
+
+  // Les dates sont stockées en AAAA-MM-JJ et affichées en JJ/MM/AAAA
+  function dateFr(string $iso): string
+  {
+      return date('d/m/Y', strtotime($iso));
+  }
+
+  $pdo = connecter();
+
+  // Date du jour en heure locale, seule référence pour l'affichage et le calcul des retards
+  $aujourdhui = $pdo->query("SELECT date('now', 'localtime')")->fetchColumn();
+
+  $stats = $pdo->query(
+      "SELECT COUNT(*) AS total,
+              SUM(etat = 'Disponible') AS disponibles,
+              SUM(etat = 'Prêté') AS pretes,
+              SUM(etat = 'En panne') AS en_panne
+      FROM equipements"
+  )->fetch();
+
+  $pretsEnCours = $pdo->query(
+      'SELECT p.emprunteur, p.date_retour_prevue, e.reference, e.designation
+      FROM prets p
+      JOIN equipements e ON e.id = p.equipement_id
+      WHERE p.date_retour_effective IS NULL
+      ORDER BY p.date_retour_prevue'
+  )->fetchAll();
+
+  $nbPrets = count($pretsEnCours);
+  $nbRetards = 0;
+  foreach ($pretsEnCours as $pret) {
+      if ($pret['date_retour_prevue'] < $aujourdhui) {
+          $nbRetards++;
+      }
+  }
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -32,7 +71,7 @@
   <main class="container my-4">
     <div class="mb-4">
       <h2 class="mb-1">Tableau de bord</h2>
-      <p class="text-body-secondary mb-0">Situation au <time datetime="2026-12-22">22/12/2026</time> · 3 prêts en cours, dont 1 en retard</p>
+      <p class="text-body-secondary mb-0">Situation au <time datetime="<?= e($aujourdhui) ?>"><?= e(dateFr($aujourdhui)) ?></time> · <?php if ($nbPrets === 0): ?>aucun prêt en cours<?php else: ?><?= (int) $nbPrets ?>&nbsp;<?= e($nbPrets > 1 ? 'prêts' : 'prêt') ?> en cours, dont <?= (int) $nbRetards ?> en retard<?php endif; ?></p>
     </div>
 
     <section class="mb-4" aria-labelledby="titre-indicateurs">
@@ -42,7 +81,7 @@
           <div class="card h-100">
             <div class="card-body py-3">
               <p class="small text-body-secondary mb-1">Total</p>
-              <p class="fs-3 fw-semibold mb-0">8</p>
+              <p class="fs-3 fw-semibold mb-0"><?= (int) $stats['total'] ?></p>
             </div>
           </div>
         </div>
@@ -50,7 +89,7 @@
           <div class="card h-100">
             <div class="card-body py-3">
               <p class="small text-body-secondary mb-1">Disponibles</p>
-              <p class="fs-3 fw-semibold mb-0">4</p>
+              <p class="fs-3 fw-semibold mb-0"><?= (int) $stats['disponibles'] ?></p>
             </div>
           </div>
         </div>
@@ -58,7 +97,7 @@
           <div class="card h-100">
             <div class="card-body py-3">
               <p class="small text-body-secondary mb-1">Prêtés</p>
-              <p class="fs-3 fw-semibold mb-0">3</p>
+              <p class="fs-3 fw-semibold mb-0"><?= (int) $stats['pretes'] ?></p>
             </div>
           </div>
         </div>
@@ -66,7 +105,7 @@
           <div class="card h-100">
             <div class="card-body py-3">
               <p class="small text-body-secondary mb-1">En panne</p>
-              <p class="fs-3 fw-semibold mb-0">1</p>
+              <p class="fs-3 fw-semibold mb-0"><?= (int) $stats['en_panne'] ?></p>
             </div>
           </div>
         </div>
@@ -87,21 +126,18 @@
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td class="ps-2 ps-sm-3">Rakoto Andriamanana</td>
-                  <td><span class="font-monospace">PC-001</span><div class="small text-body-secondary">Lenovo ThinkPad E14</div></td>
-                  <td class="pe-2 pe-sm-3"><time datetime="2026-12-18">18/12/2026</time> <span class="badge rounded-pill text-danger-emphasis bg-danger-subtle border border-danger-subtle">En retard</span></td>
-                </tr>
-                <tr>
-                  <td class="ps-2 ps-sm-3">Rasoa Rabemananjara</td>
-                  <td><span class="font-monospace">VP-002</span><div class="small text-body-secondary">BenQ MW560</div></td>
-                  <td class="pe-2 pe-sm-3"><time datetime="2026-12-23">23/12/2026</time></td>
-                </tr>
-                <tr>
-                  <td class="ps-2 ps-sm-3">Andry Razafindrakoto</td>
-                  <td><span class="font-monospace">RS-001</span><div class="small text-body-secondary">Cisco Catalyst 2960-X</div></td>
-                  <td class="pe-2 pe-sm-3"><time datetime="2027-01-02">02/01/2027</time></td>
-                </tr>
+                <?php foreach ($pretsEnCours as $pret): ?>
+                  <tr>
+                    <td class="ps-2 ps-sm-3"><?= e($pret['emprunteur']) ?></td>
+                    <td><span class="font-monospace"><?= e($pret['reference']) ?></span><div class="small text-body-secondary"><?= e($pret['designation']) ?></div></td>
+                    <td class="pe-2 pe-sm-3"><time datetime="<?= e($pret['date_retour_prevue']) ?>"><?= e(dateFr($pret['date_retour_prevue'])) ?></time><?php if ($pret['date_retour_prevue'] < $aujourdhui): ?> <span class="badge rounded-pill text-danger-emphasis bg-danger-subtle border border-danger-subtle">En retard</span><?php endif; ?></td>
+                  </tr>
+                <?php endforeach; ?>
+                <?php if (!$pretsEnCours): ?>
+                  <tr>
+                    <td colspan="3" class="text-center text-body-secondary py-3">Aucun prêt en cours</td>
+                  </tr>
+                <?php endif; ?>
               </tbody>
             </table>
           </div>
