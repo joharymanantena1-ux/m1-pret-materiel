@@ -5,10 +5,10 @@
 | **Numéro ETU** | ETU 2404 |
 | **Nom et prénom** | ANDRIANJAFINORO Johary Manantena |
 | **Date** | 22/12/2026 |
-| **Durée réelle** | |
+| **Durée réelle** | 1 h 09 (13:17 → 14:26, du début de la mise en place au dernier commit de code) |
 | **Dépôt public** | https://github.com/joharymanantena1-ux/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-02/journal-seance-02.md` |
-| **Dernier commit** | |
+| **Dernier commit** | ac16b00 (Trier et paginer la liste des équipements (défi C), dernier commit de code) |
 | **Système et version de PHP** | macOS 26.7.3 (25G342) · PHP 8.5.7 (cli) (NTS), installé avec Homebrew |
 
 ---
@@ -249,9 +249,9 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 ## 10. Liste de contrôle avant rendu
 
-- [ ] `php init.php` recrée la base sans erreur
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-02/` du dépôt public
-- [ ] Captures dans `journal/seance-02/captures/`
-- [ ] Sources placées dans `seance-02/`, fichier `.sqlite` non versionné, commits poussés
+- [x] `php init.php` recrée la base sans erreur
+- [x] Numéro ETU renseigné en tête de journal
+- [x] Journal placé dans `journal/seance-02/` du dépôt public
+- [x] Captures dans `journal/seance-02/captures/`
+- [x] Sources placées dans `seance-02/`, fichier `.sqlite` non versionné, commits poussés
 - [ ] Tag `seance-02` créé et poussé
