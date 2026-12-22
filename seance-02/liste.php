@@ -2,7 +2,15 @@
   require __DIR__ . '/inc/db.php';
 
   $pdo = connecter();
-  $equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetchAll();
+
+  // Texte cherché dans la désignation : chaîne sans espaces superflus, '' si absent ou non textuel
+  $q = $_GET['q'] ?? '';
+  $q = is_string($q) ? trim($q) : '';
+
+  // Requête préparée : $q est transmis comme une valeur, il ne peut pas modifier la requête
+  $requete = $pdo->prepare('SELECT * FROM equipements WHERE designation LIKE ? ORDER BY reference');
+  $requete->execute(['%' . $q . '%']);
+  $equipements = $requete->fetchAll();
   $nb = count($equipements);
 
   $titre = 'Équipements';
@@ -12,10 +20,19 @@
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
       <div>
         <h2 class="mb-1">Équipements</h2>
-        <p class="text-body-secondary mb-0"><?= (int) $nb ?>&nbsp;<?= e($nb > 1 ? 'équipements' : 'équipement') ?></p>
+        <p class="text-body-secondary mb-0"><?php if ($q === ''): ?><?= (int) $nb ?>&nbsp;<?= e($nb > 1 ? 'équipements' : 'équipement') ?><?php else: ?><?= (int) $nb ?>&nbsp;<?= e($nb > 1 ? 'résultats' : 'résultat') ?> pour «&nbsp;<?= e($q) ?>&nbsp;»<?php endif; ?></p>
       </div>
       <a class="btn btn-primary" href="formulaire.php">Nouveau prêt</a>
     </div>
+
+    <form class="d-flex flex-wrap gap-2 mb-3" action="liste.php" method="get" role="search">
+      <label for="recherche" class="visually-hidden">Rechercher par désignation</label>
+      <input type="search" class="form-control w-auto" id="recherche" name="q" value="<?= e($q) ?>" placeholder="Désignation">
+      <button type="submit" class="btn btn-outline-primary">Rechercher</button>
+      <?php if ($q !== ''): ?>
+        <a class="btn btn-link" href="liste.php">Effacer</a>
+      <?php endif; ?>
+    </form>
 
     <div class="card overflow-hidden">
       <div class="table-responsive">
