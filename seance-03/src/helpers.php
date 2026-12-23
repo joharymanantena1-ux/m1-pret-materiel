@@ -65,3 +65,12 @@ function erreur(int $code, string $message): never
     vue('erreur', ['code' => $code, 'message' => $message], 'Erreur ' . $code);
     exit;
 }
+
+// Ajoute au journal d'accès une ligne « date méthode chemin code » pour la requête terminée
+function journaliser_acces(string $methode, string $chemin): void
+{
+    // Sans caractères de contrôle, une requête ne peut pas ajouter une fausse ligne au journal
+    $chemin = preg_replace('/[\x00-\x1F\x7F]/', '', $chemin);
+    $ligne = date('Y-m-d H:i:s') . ' ' . $methode . ' ' . $chemin . ' ' . http_response_code() . PHP_EOL;
+    file_put_contents(FICHIER_ACCES, $ligne, FILE_APPEND | LOCK_EX);
+}

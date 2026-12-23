@@ -43,7 +43,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | 23:19 → 23:25 | 3 | Écriture de `helpers.php`, de `actions.php` et des gabarits, ajout du retour d'un prêt, puis suppression des anciennes pages. | Le gabarit doit être affiché à l'intérieur de la mise en page commune. | `vue()` capture le gabarit avec `ob_start()` et `ob_get_clean()` dans `$contenu`, puis `layout.php` l'affiche. |
 | 23:39 → 23:41 | 4 | Les 9 requêtes de l'énoncé testées avec `curl -i`, puis base remise à zéro avec `php init.php`. | Le prêt 3 était en cours, il fallait d'abord le rendre pour tester « déjà rendu ». | Un premier POST l'a rendu (302), puis le second a répondu 409. |
 | 23:46 → 23:48 | 5 | Base déplacée dans `public/`, téléchargement constaté, puis base remise dans `data/`. | Le serveur devait être arrêté avant de déplacer la base. | Arrêt du serveur, déplacement, `DB_FILE` adapté, puis relance, et l'inverse à la fin. |
-| | 6 | | | |
+| 23:53 → 23:56 | 6 | Défi C : journal d'accès dans `data/acces.log`, testé avec le même scénario de 9 requêtes avant et après. | `erreur()` et `rediriger()` font `exit`, donc une ligne écrite après `repartir()` ne serait pas toujours exécutée. | `register_shutdown_function` s'exécute même après `exit`. |
 
 **Observation 1.1** : l'URI, le chemin et la requête changent selon l'adresse, mais la méthode reste toujours GET.
 
@@ -146,6 +146,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Vérification effectuée (documentation, test, relecture du code)** : Téléchargement dans un navigateur, lecture du fichier avec `sqlite3`, puis `git diff` vide après la remise en place.
 - **Apprentissage (une phrase, avec vos mots)** :
 
+### Échange n° 6
+
+- **Partie / niveau** : Partie 6 / niveau 3 (défi C)
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : Ajoute un journal d'accès qui note la date, la méthode, le chemin et le code de chaque requête dans `data/acces.log`. (résumé)
+- **Réponse retenue (résumé)** : `journaliser_acces()` est enregistrée avec `register_shutdown_function` et écrit une ligne par requête, avec le code lu par `http_response_code()`.
+- **Réponse rejetée ou modifiée, avec la raison** : Écrire la ligne après `repartir()` a été écarté, car `erreur()` et `rediriger()` font `exit`.
+- **Vérification effectuée (documentation, test, relecture du code)** : Même scénario de requêtes avant et après, lecture du fichier, puis comparaison de l'heure avec `date`.
+- **Apprentissage (une phrase, avec vos mots)** :
+
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
 ---
@@ -162,10 +172,10 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 ## 7. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
-- **Démarche suivie** :
-- **Résultat** (captures dans `journal/seance-03/captures/`) :
-- **Limites constatées** :
+- **Défi choisi** (A, B, C ou D) : C, journal d'accès dans `data/acces.log`.
+- **Démarche suivie** : `register_shutdown_function` est appelé dans `index.php`, pour journaliser même après un `exit`. Chaque requête ajoute une ligne avec la date, la méthode, le chemin et le code, écrite avec `FILE_APPEND` et `LOCK_EX`. Le fuseau de Madagascar est réglé dans `config.php`, et les caractères de contrôle sont retirés du chemin.
+- **Résultat** (captures dans `journal/seance-03/captures/`) : `defi-avant-1280.png` montre le dossier `data/` sans `acces.log`, et `defi-apres-1280.png` montre les 8 lignes du journal avec les codes 200, 404, 405, 302 et 409.
+- **Limites constatées** : Les fichiers statiques (`/css`, `/js`) ne sont pas journalisés. Le fichier grossit sans fin, car il n'y a pas de rotation. Ni l'adresse IP ni la durée de la requête ne sont notées.
 
 ---
 
