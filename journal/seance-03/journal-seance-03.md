@@ -5,7 +5,7 @@
 | **Numéro ETU** | ETU 2404 |
 | **Nom et prénom** | ANDRIANJAFINORO Johary Manantena |
 | **Date** | 23/12/2026 |
-| **Durée réelle** | 1 h 30 (22:54 → 00:24, du début de la mise en place au dernier commit de la séance), dont environ 18 min de génération et de tests, le reste en lecture, rédaction et attente + 22 min de revue personnelle |
+| **Durée réelle** | 1 h 30 (22:54 → 00:24, du début de la mise en place au dernier commit de la séance), dont environ 18 min de génération et de tests, le reste en lecture, rédaction et attente (dont environ 21 min pour mes réponses, de 00:03 à 00:24) |
 | **Dépôt public** | https://github.com/joharymanantena1-ux/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-03/journal-seance-03.md` |
 | **Dernier commit** | 3be1d2d (Journaliser chaque requête dans un fichier d'accès (défi C), dernier commit de code) |
@@ -246,4 +246,4 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 - [x] Journal placé dans `journal/seance-03/` du dépôt public
 - [x] Captures dans `journal/seance-03/captures/`
 - [x] Sources placées dans `seance-03/`, commits poussés
-- [ ] Tag `seance-03` créé et poussé
+- [x] Tag `seance-03` créé et poussé
