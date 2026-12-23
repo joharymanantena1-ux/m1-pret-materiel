@@ -5,7 +5,7 @@
 | **Numéro ETU** | ETU 2404 |
 | **Nom et prénom** | ANDRIANJAFINORO Johary Manantena |
 | **Date** | 23/12/2026 |
-| **Durée réelle** | 1 h 30 (22:54 → 00:24, du début de la mise en place au dernier commit de la séance), dont environ 18 min de génération et de tests par Claude Code, le reste en lecture, rédaction et attente + 22 min de revue personnelle |
+| **Durée réelle** | 1 h 30 (22:54 → 00:24, du début de la mise en place au dernier commit de la séance), dont environ 18 min de génération et de tests, le reste en lecture, rédaction et attente + 22 min de revue personnelle |
 | **Dépôt public** | https://github.com/joharymanantena1-ux/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-03/journal-seance-03.md` |
 | **Dernier commit** | 3be1d2d (Journaliser chaque requête dans un fichier d'accès (défi C), dernier commit de code) |
@@ -44,6 +44,8 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | 23:39 → 23:41 | 4 | Les 9 requêtes de l'énoncé testées avec `curl -i`, puis base remise à zéro avec `php init.php`. | Le prêt 3 était en cours, il fallait d'abord le rendre pour tester « déjà rendu ». | Un premier POST l'a rendu (302), puis le second a répondu 409. |
 | 23:46 → 23:48 | 5 | Base déplacée dans `public/`, téléchargement constaté, puis base remise dans `data/`. | Le serveur devait être arrêté avant de déplacer la base. | Arrêt du serveur, déplacement, `DB_FILE` adapté, puis relance, et l'inverse à la fin. |
 | 23:53 → 23:56 | 6 | Défi C : journal d'accès dans `data/acces.log`, testé avec le même scénario de 9 requêtes avant et après. | `erreur()` et `rediriger()` font `exit`, donc une ligne écrite après `repartir()` ne serait pas toujours exécutée. | `register_shutdown_function` s'exécute même après `exit`. |
+
+Lecture des heures : début du créneau → commit du code. Séance organisée en créneaux de 5, 10, 10, 20, 7, 7 et 10 min : le code a été généré et testé par Claude Code en début de créneau, le reste étant de l'attente avant la partie suivante. J'ai répondu aux questions à partir de 00:03.
 
 **Observation 1.1** : l'URI, le chemin et la requête changent selon l'adresse, mais la méthode reste toujours GET.
 
