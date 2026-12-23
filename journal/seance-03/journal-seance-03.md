@@ -41,7 +41,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | 22:59 → 23:01 | 1 | Observation de la requête sur 4 adresses, écriture de `chemin_courant()`, de `config.php` et de `db.php`. | Sans `rtrim`, `/equipements/` et `/equipements` donnaient deux chemins différents. | `rtrim` retire la barre finale, sauf pour `/`. |
 | 23:09 → 23:11 | 2 | Écriture de la table des routes, du routeur, de six actions provisoires, et `index.php` réduit à l'appel de `repartir()`. | Dans `repartir()`, `erreur(405)` est suivie de `erreur(404)`. | `erreur()` arrête le script avec `exit`, avec le type `never`. |
 | 23:19 → 23:25 | 3 | Écriture de `helpers.php`, de `actions.php` et des gabarits, ajout du retour d'un prêt, puis suppression des anciennes pages. | Le gabarit doit être affiché à l'intérieur de la mise en page commune. | `vue()` capture le gabarit avec `ob_start()` et `ob_get_clean()` dans `$contenu`, puis `layout.php` l'affiche. |
-| | 4 | | | |
+| 23:39 → 23:41 | 4 | Les 9 requêtes de l'énoncé testées avec `curl -i`, puis base remise à zéro avec `php init.php`. | Le prêt 3 était en cours, il fallait d'abord le rendre pour tester « déjà rendu ». | Un premier POST l'a rendu (302), puis le second a répondu 409. |
 | | 5 | | | |
 | | 6 | | | |
 
@@ -71,15 +71,15 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 | Test | Résultat observé | Conforme à l'attendu ? |
 |---|---|---|
-| `GET /` | | |
-| `GET /equipements/` | | |
-| `GET /equipements/3?q=x` | | |
-| `GET /equipements/999` | | |
-| `GET /equipements/abc` | | |
-| `POST /equipements` | | |
-| `GET /prets/3/retour` | | |
-| `POST /prets/3/retour` (prêt déjà rendu) | | |
-| `GET /index.php` | | |
+| `GET /` | 200, tableau de bord affiché. | Oui, route de l'accueil déclarée en GET. |
+| `GET /equipements/` | 200, liste des équipements. | Oui, `chemin_courant()` retire la barre finale avant le routage. |
+| `GET /equipements/3?q=x` | 200, fiche RP-003 Raspberry Pi 4. | Oui, le routeur compare seulement le chemin, sans la requête. |
+| `GET /equipements/999` | 404, « Équipement introuvable. » dans la mise en page. | Oui, la route existe mais l'équipement n'est pas en base. |
+| `GET /equipements/abc` | 404, « Page introuvable. » affiché. | Oui, le motif `\d+` n'accepte que des chiffres. |
+| `POST /equipements` | 405, « Méthode non autorisée pour cette adresse. » | Oui, ce chemin existe seulement en GET. |
+| `GET /prets/3/retour` | 405, même message. | Oui, ce chemin existe seulement en POST. |
+| `POST /prets/3/retour` (prêt déjà rendu) | 302 vers `/equipements/2` au premier envoi, puis 409 « Ce prêt est déjà rendu. » sans modification en base. | Oui, un prêt déjà rendu ne peut pas être rendu une seconde fois. |
+| `GET /index.php` | 404, « Page introuvable. » affiché. | Oui, `/index.php` n'est pas une route déclarée. |
 
 ---
 
@@ -124,6 +124,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : Toute la logique et le SQL sont dans `actions.php`, et les gabarits affichent seulement les données reçues par `vue()`.
 - **Réponse rejetée ou modifiée, avec la raison** : Le message 404 propre à la fiche de la séance 2 est remplacé par le gabarit d'erreur commun.
 - **Vérification effectuée (documentation, test, relecture du code)** : `curl` sur toutes les routes, `vnu` et `php -l` sans erreur, puis captures des pages.
+- **Apprentissage (une phrase, avec vos mots)** :
+
+### Échange n° 4
+
+- **Partie / niveau** : Partie 4 / niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : Teste les 9 requêtes de l'énoncé avec `curl -i` et dis si chaque code est conforme. (résumé)
+- **Réponse retenue (résumé)** : Les 9 codes obtenus sont ceux attendus.
+- **Réponse rejetée ou modifiée, avec la raison** : Aucune, il n'y avait aucun écart à corriger.
+- **Vérification effectuée (documentation, test, relecture du code)** : Contrôle de la base avec `sqlite3` avant et après les deux POST de retour.
 - **Apprentissage (une phrase, avec vos mots)** :
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
