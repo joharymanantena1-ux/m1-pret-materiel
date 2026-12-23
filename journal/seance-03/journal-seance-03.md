@@ -37,13 +37,15 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
-| 22:54 → 22:56 | 0 | Copie de `seance-02/` dans `seance-03/`, arborescence créée, `css/` et `js/` placés dans `public/`. | `css/` et `js/` absents du schéma de l'énoncé. | Les placer dans `public/`, seul dossier servi au navigateur. |
-| | 1 | | | |
+| 22:54 → 22:55 | 0 | Copie de `seance-02/` dans `seance-03/`, arborescence créée, `css/` et `js/` placés dans `public/`. | `css/` et `js/` absents du schéma de l'énoncé. | Les placer dans `public/`, seul dossier servi au navigateur. |
+| 22:59 → 23:02 | 1 | Observation de la requête sur 4 adresses, écriture de `chemin_courant()`, de `config.php` et de `db.php`. | Sans `rtrim`, `/equipements/` et `/equipements` donnaient deux chemins différents. | `rtrim` retire la barre finale, sauf pour `/`. |
 | | 2 | | | |
 | | 3 | | | |
 | | 4 | | | |
 | | 5 | | | |
 | | 6 | | | |
+
+**Observation 1.1** : l'URI, le chemin et la requête changent selon l'adresse, mais la méthode reste toujours GET.
 
 ### Questions posées par le TP
 
@@ -96,12 +98,12 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
+- **Partie / niveau** : Partie 1 / niveau 1 (guidé)
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : Écris le fichier d'observation, complète `chemin_courant()`, puis crée `config.php` et `db.php` avec une seule connexion par requête. (résumé)
+- **Réponse retenue (résumé)** : `chemin_courant()` utilise `parse_url` et `rtrim`, et `connecter()` garde la connexion dans une variable `static $pdo`.
+- **Réponse rejetée ou modifiée, avec la raison** : Une version provisoire sans `rtrim` a servi seulement à comparer, puis a été remplacée.
+- **Vérification effectuée (documentation, test, relecture du code)** : `curl` sur les adresses, test des deux appels à `connecter()` qui renvoient le même objet, et `php -l` sans erreur.
 - **Apprentissage (une phrase, avec vos mots)** :
 
 ### Échange n° 2
