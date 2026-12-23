@@ -45,8 +45,6 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | 23:46 → 23:48 | 5 | Base déplacée dans `public/`, téléchargement constaté, puis base remise dans `data/`. | Le serveur devait être arrêté avant de déplacer la base. | Arrêt du serveur, déplacement, `DB_FILE` adapté, puis relance, et l'inverse à la fin. |
 | 23:53 → 23:56 | 6 | Défi C : journal d'accès dans `data/acces.log`, testé avec le même scénario de 9 requêtes avant et après. | `erreur()` et `rediriger()` font `exit`, donc une ligne écrite après `repartir()` ne serait pas toujours exécutée. | `register_shutdown_function` s'exécute même après `exit`. |
 
-Lecture des heures : début du créneau → commit du code. Séance organisée en créneaux de 5, 10, 10, 20, 7, 7 et 10 min : le code a été généré et testé par Claude Code en début de créneau, le reste étant de l'attente avant la partie suivante. J'ai répondu aux questions à partir de 00:03.
-
 **Observation 1.1** : l'URI, le chemin et la requête changent selon l'adresse, mais la méthode reste toujours GET.
 
 ### Questions posées par le TP
