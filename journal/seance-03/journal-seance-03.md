@@ -38,8 +38,8 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | 22:54 → 22:55 | 0 | Copie de `seance-02/` dans `seance-03/`, arborescence créée, `css/` et `js/` placés dans `public/`. | `css/` et `js/` absents du schéma de l'énoncé. | Les placer dans `public/`, seul dossier servi au navigateur. |
-| 22:59 → 23:02 | 1 | Observation de la requête sur 4 adresses, écriture de `chemin_courant()`, de `config.php` et de `db.php`. | Sans `rtrim`, `/equipements/` et `/equipements` donnaient deux chemins différents. | `rtrim` retire la barre finale, sauf pour `/`. |
-| | 2 | | | |
+| 22:59 → 23:01 | 1 | Observation de la requête sur 4 adresses, écriture de `chemin_courant()`, de `config.php` et de `db.php`. | Sans `rtrim`, `/equipements/` et `/equipements` donnaient deux chemins différents. | `rtrim` retire la barre finale, sauf pour `/`. |
+| 23:09 → 23:11 | 2 | Écriture de la table des routes, du routeur, de six actions provisoires, et `index.php` réduit à l'appel de `repartir()`. | Dans `repartir()`, `erreur(405)` est suivie de `erreur(404)`. | `erreur()` arrête le script avec `exit`, avec le type `never`. |
 | | 3 | | | |
 | | 4 | | | |
 | | 5 | | | |
@@ -108,12 +108,12 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 2
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
+- **Partie / niveau** : Partie 2 / niveau 1 (guidé)
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : Complète la table des routes et le routeur, crée des actions provisoires et branche `index.php` dessus. (résumé)
+- **Réponse retenue (résumé)** : Les trous sont remplis par `\d+`, `preg_match`, `'intval'`, 405 et 404, et chaque action provisoire affiche son nom et son paramètre.
+- **Réponse rejetée ou modifiée, avec la raison** : Aucune, le code de l'énoncé est gardé tel quel, seuls les trous changent.
+- **Vérification effectuée (documentation, test, relecture du code)** : `php -l` sans erreur et `curl` sur les 6 cas de l'énoncé, avec les codes 200, 404 et 405 attendus.
 - **Apprentissage (une phrase, avec vos mots)** :
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
