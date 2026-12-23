@@ -42,7 +42,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | 23:09 → 23:11 | 2 | Écriture de la table des routes, du routeur, de six actions provisoires, et `index.php` réduit à l'appel de `repartir()`. | Dans `repartir()`, `erreur(405)` est suivie de `erreur(404)`. | `erreur()` arrête le script avec `exit`, avec le type `never`. |
 | 23:19 → 23:25 | 3 | Écriture de `helpers.php`, de `actions.php` et des gabarits, ajout du retour d'un prêt, puis suppression des anciennes pages. | Le gabarit doit être affiché à l'intérieur de la mise en page commune. | `vue()` capture le gabarit avec `ob_start()` et `ob_get_clean()` dans `$contenu`, puis `layout.php` l'affiche. |
 | 23:39 → 23:41 | 4 | Les 9 requêtes de l'énoncé testées avec `curl -i`, puis base remise à zéro avec `php init.php`. | Le prêt 3 était en cours, il fallait d'abord le rendre pour tester « déjà rendu ». | Un premier POST l'a rendu (302), puis le second a répondu 409. |
-| | 5 | | | |
+| 23:46 → 23:48 | 5 | Base déplacée dans `public/`, téléchargement constaté, puis base remise dans `data/`. | Le serveur devait être arrêté avant de déplacer la base. | Arrêt du serveur, déplacement, `DB_FILE` adapté, puis relance, et l'inverse à la fin. |
 | | 6 | | | |
 
 **Observation 1.1** : l'URI, le chemin et la requête changent selon l'adresse, mais la méthode reste toujours GET.
@@ -85,9 +85,9 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 ## 4. Expérience de la partie 5 : exposer la base
 
-- **Adresse testée et code obtenu pour `/pret.sqlite` avec la base dans `public/`** :
-- **Codes obtenus pour `/src/db.php`, `/templates/layout.php`, `/data/pret.sqlite` avec la base remise dans `data/`** :
-- **Explication du risque** :
+- **Adresse testée et code obtenu pour `/pret.sqlite` avec la base dans `public/`** : `http://localhost:8000/pret.sqlite` → 200, le navigateur télécharge toute la base (20 480 octets).
+- **Codes obtenus pour `/src/db.php`, `/templates/layout.php`, `/data/pret.sqlite` avec la base remise dans `data/`** : 404, 404 et 404 (page « Erreur 404 » de l'application), comme pendant l'expérience.
+- **Explication du risque** : Tout fichier placé dans `public/` est envoyé tel quel, donc n'importe qui pouvait télécharger la base et lire les noms et e-mails des emprunteurs.
 - **Règle d'architecture retenue** :
 
 ---
@@ -134,6 +134,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : Les 9 codes obtenus sont ceux attendus.
 - **Réponse rejetée ou modifiée, avec la raison** : Aucune, il n'y avait aucun écart à corriger.
 - **Vérification effectuée (documentation, test, relecture du code)** : Contrôle de la base avec `sqlite3` avant et après les deux POST de retour.
+- **Apprentissage (une phrase, avec vos mots)** :
+
+### Échange n° 5
+
+- **Partie / niveau** : Partie 5 / niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : Fais l'expérience de la base dans `public/` et relève les codes obtenus. (résumé)
+- **Réponse retenue (résumé)** : La base placée dans `public/` se télécharge avec un code 200.
+- **Réponse rejetée ou modifiée, avec la raison** : Aucune, l'expérience n'est pas gardée dans le code.
+- **Vérification effectuée (documentation, test, relecture du code)** : Téléchargement dans un navigateur, lecture du fichier avec `sqlite3`, puis `git diff` vide après la remise en place.
 - **Apprentissage (une phrase, avec vos mots)** :
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
