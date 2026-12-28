@@ -43,7 +43,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 | 13:41 → 13:48 | 3 | Écriture des classes `Request`, `Controller` et `Router`, des trois contrôleurs et du modèle `Pret`, vues déplacées sans changement dans `app/Views/`, puis `src/` et `templates/` supprimés. | `aujourdhui()`, dans les fonctions d'aide, lisait la date dans la base, ce que les règles interdisent. | `date('Y-m-d')`, avec le fuseau horaire réglé dans `config.php`. |
 | 14:03 → 14:06 | 4 | Écriture de `tests/modeles.php`, avec 20 vérifications réussies sur une base temporaire. | S'assurer que la vraie base n'est jamais touchée. | `DB_FILE` défini avant la configuration, et empreinte `shasum` de la vraie base identique avant et après. |
 | 14:13 → 14:14 | 5 | Règle des 14 jours ajoutée dans `Pret::valider()` avec deux tests (14 jours acceptés, 15 refusés), puis dépendances auditées avec `grep`. | La 3e commande `grep` de l'énoncé ne peut rien trouver, car `$` y est lu comme une fin de ligne. | Commande relancée avec `'\$_(GET\|POST)'`, qui n'affiche rien non plus dans les modèles et les vues. |
-| | 6 | | | |
+| 14:21 → 14:23 | 6 | Défi C : méthode `json()` ajoutée au contrôleur de base et route `/api/equipements` ajoutée. | Par défaut, `json_encode()` écrit les accents sous la forme `\u00e9`. | Option `JSON_UNESCAPED_UNICODE`. |
 
 ### Questions posées par le TP
 
@@ -143,6 +143,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Vérification effectuée (documentation, test, relecture du code)** : 14 jours acceptés et 15 refusés, y compris au changement d'année.
 - **Apprentissage (une phrase, avec vos mots)** :
 
+### Échange n° 6
+
+- **Partie / niveau** : Partie 6 / niveau 3 (défi C)
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : Ajoute une réponse JSON de la liste des équipements, avec le bon en-tête. (résumé)
+- **Réponse retenue (résumé)** : `json()` dans le contrôleur de base, qui encode les données avant d'envoyer l'en-tête, et `api()` qui réutilise `Equipement::tous()`.
+- **Réponse rejetée ou modifiée, avec la raison** : Créer un contrôleur séparé pour l'API a été écarté, car c'est inutile pour une seule route.
+- **Vérification effectuée (documentation, test, relecture du code)** : `curl -i` (code 200, `Content-Type: application/json; charset=utf-8`), recherche `?q=ordi`, liste vide `[]` et `POST` refusé avec 405.
+- **Apprentissage (une phrase, avec vos mots)** :
+
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
 ---
@@ -153,16 +163,16 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
-| | | | |
+| Aucune erreur PHP ou SQL rencontrée pendant la séance. | — | — | — |
 
 ---
 
 ## 7. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
-- **Démarche suivie** :
-- **Résultat** (captures dans `journal/seance-04/captures/`) :
-- **Limites constatées** :
+- **Défi choisi** (A, B, C ou D) : C, réponse JSON.
+- **Démarche suivie** : La méthode protégée `json()` est ajoutée au contrôleur de base. La méthode `api()` lit `?q=` et appelle `Equipement::tous()`, sans nouveau SQL. La route est ajoutée dans `config/routes.php`.
+- **Résultat** (captures dans `journal/seance-04/captures/`) : `/api/equipements` renvoie les 4 équipements en JSON, comme le montre `defi-1280.png`. Les pages HTML ne changent pas et aucun fichier n'est ajouté.
+- **Limites constatées** : Les erreurs 404 et 405 de l'API restent des pages HTML. Il n'y a pas de pagination ni de choix du tri. L'API est publique et en lecture seule.
 
 ---
 

@@ -18,6 +18,15 @@ class Controller
         require RACINE . '/app/Views/layout.php';
     }
 
+    // Envoie des données en JSON, sans mise en page
+    protected function json(mixed $donnees): void
+    {
+        // Encodé avant l'en-tête : en cas d'échec, la réponse n'est pas annoncée comme du JSON
+        $json = json_encode($donnees, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        header('Content-Type: application/json; charset=utf-8');
+        echo $json;
+    }
+
     protected function rediriger(string $chemin): never
     {
         header('Location: ' . url($chemin));

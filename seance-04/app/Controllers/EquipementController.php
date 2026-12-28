@@ -49,6 +49,11 @@ class EquipementController extends Controller
         ], $equipement['reference'] . ' ' . $equipement['designation']);
     }
 
+    public function api(): void
+    {
+        $this->json(Equipement::tous($this->requete->get('q')));
+    }
+
     // Liens des en-têtes : la colonne active inverse son sens, une autre colonne commence en croissant (page 1)
     private function liensTri(string $q, string $tri, string $ordre): array
     {
