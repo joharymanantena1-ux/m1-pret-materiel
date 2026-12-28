@@ -5,7 +5,7 @@
 | **Numéro ETU** | ETU 2404 |
 | **Nom et prénom** | ANDRIANJAFINORO Johary Manantena |
 | **Date** | 28/12/2026 |
-| **Durée réelle** | 1 h 43 (13:16 → 14:59, du début de la mise en place au dernier commit de la séance), dont environ 17 min de génération et de tests par Claude Code et 25 min pour mes réponses, le reste en lecture et attente |
+| **Durée réelle** | 1 h 50 (13:16 → 15:06, du début de la mise en place au dernier commit de la séance), dont environ 17 min de génération et de tests par Claude Code et 32 min pour mes réponses et mes corrections, le reste en lecture et attente |
 | **Dépôt public** | https://github.com/joharymanantena1-ux/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-04/journal-seance-04.md` |
 | **Dernier commit** | 4fe7df0 (Ajouter une réponse JSON pour les équipements (défi C), dernier commit de code) |
@@ -57,11 +57,11 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 **Partie 3 : pourquoi la méthode `erreur()` du contrôleur de base est-elle publique ? Que gagne-t-on à regrouper la validation dans le modèle ?**
 
-> Réponse : `erreur()` est **publique** pour être appelée depuis n’importe quel contrôleur enfant ou routeur ; regrouper la validation dans le modèle **centralise les règles** et évite de les dupliquer partout.
+> Réponse : erreur() est publique parce que le routeur l'appelle depuis l'extérieur, pour les erreurs 404 et 405, et qu'il n'hérite pas de Controller. Les contrôleurs enfants, eux, pourraient l'appeler même si elle était protégée. Regrouper la validation dans le modèle met les règles à un seul endroit et permet de les tester.
 
 **Partie 4 : quelles parties de l'application restent impossibles à tester ainsi, et pourquoi ?**
 
-> Réponse : Les **couplages forts** (connexion BDD statique/Singleton, `new` en dur, appels HTTP/API externes, horloge/hasard, `$_GET`/`$_POST`/sessions et rendu HTML/UI) restent difficiles ou impossibles à isoler en test unitaire car ils fuient vers l’état global ou le réseau.
+> Réponse : Le script ne teste que les modèles. Il ne vérifie ni le routeur, ni les contrôleurs, ni les vues, car ils dépendent d'une vraie requête HTTP ($_SERVER, $_GET, $_POST), envoient des en-têtes ou du HTML, et rediriger() et erreur() arrêtent le script avec exit.
 
 **Partie 5 : combien de fichiers la règle des 14 jours a-t-elle demandé de modifier, et lesquels ? Comment se compare l'effort avec celui de la séance 2 ?**
 
@@ -101,7 +101,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : Les deux classes, avec la liste blanche `COLONNES_TRI` dans le modèle, et `LIMIT` et `OFFSET` liés en entiers.
 - **Réponse rejetée ou modifiée, avec la raison** : Ajouter le tri et la page comme paramètres de `tous()` a été écarté, car l'énoncé fixe la signature.
 - **Vérification effectuée (documentation, test, relecture du code)** : `php -l` et un script temporaire sur une base temporaire (recherche avec apostrophe, tri injecté, identifiant inexistant).
-- **Apprentissage (une phrase, avec vos mots)** : J'ai compris que ranger le SQL dans Database et Equipement permet de centraliser les requêtes au lieu de les éparpiller dans les pages et les formulaires.
+- **Apprentissage (une phrase, avec vos mots)** : J'ai compris que Database ouvre une seule connexion, et que ranger le SQL dans le modèle Equipement évite de l'éparpiller dans les pages.
 
 ### Échange n° 2
 
@@ -178,6 +178,8 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 ## 8. Auto-évaluation finale (sans IA, de mémoire)
 
+> Note : réponses rédigées avec l'aide d'une IA, relues par moi.
+
 **1. Rôle du modèle, de la vue et du contrôleur, en une phrase chacun**
 
 > * **Modèle :** c'est là où je garde les données, les requêtes SQL et les règles du projet (comme la limite de 14 jours), pour ne pas tout mélanger avec l'affichage.
@@ -212,7 +214,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 ## 9. Bilan
 
 - **Une notion maintenant claire** : la séparation des rôles. Le modèle lit la base et applique les règles, le contrôleur coordonne, la vue affiche. La règle des 14 jours n'a changé que le modèle Pret, plus ses tests.
-- **Une notion encore floue** : le chargement auto. Je comprends que App\Models\Pret mène à app/Models/Pret.php, mais je ne vois pas encore bien le moment exact où PHP appelle la fonction du chargeur.
+- **Une notion encore floue** : ce qui rend un code facile ou difficile à tester : j'ai eu du mal à distinguer ce que tests/modeles.php peut vérifier et ce qui demande une vraie requête.
 - **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : seance-04/app/Core/Controller.php, ligne 25 : les options JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR, et ce que fait le signe | entre elles.
 - **Part du travail assistée par l'IA** (estimation en %) : environ 85 %. Le code, les tests et le journal factuel ont été faits avec Claude Code. Mon travail : choix du défi C, réponses aux questions, relecture et validation.
 - **Trois éléments de code écrits à la main qu'une bibliothèque pourrait fournir (pour la séance 5)** :
