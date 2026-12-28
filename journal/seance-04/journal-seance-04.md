@@ -42,7 +42,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 | 13:33 → 13:34 | 2 | Écriture du chargeur `app/autoload.php`, `config.php` déplacé dans `config/` et `helpers.php` dans `app/`, puis `essai.php` lancé (4 équipements affichés) et supprimé. | `Router` et `Request` n'existent qu'en partie 3. | État intermédiaire : `index.php` garde l'ancien routeur de `src/` jusqu'à la partie 3. |
 | 13:41 → 13:48 | 3 | Écriture des classes `Request`, `Controller` et `Router`, des trois contrôleurs et du modèle `Pret`, vues déplacées sans changement dans `app/Views/`, puis `src/` et `templates/` supprimés. | `aujourdhui()`, dans les fonctions d'aide, lisait la date dans la base, ce que les règles interdisent. | `date('Y-m-d')`, avec le fuseau horaire réglé dans `config.php`. |
 | 14:03 → 14:06 | 4 | Écriture de `tests/modeles.php`, avec 20 vérifications réussies sur une base temporaire. | S'assurer que la vraie base n'est jamais touchée. | `DB_FILE` défini avant la configuration, et empreinte `shasum` de la vraie base identique avant et après. |
-| | 5 | | | |
+| 14:13 → 14:14 | 5 | Règle des 14 jours ajoutée dans `Pret::valider()` avec deux tests (14 jours acceptés, 15 refusés), puis dépendances auditées avec `grep`. | La 3e commande `grep` de l'énoncé ne peut rien trouver, car `$` y est lu comme une fin de ligne. | Commande relancée avec `'\$_(GET\|POST)'`, qui n'affiche rien non plus dans les modèles et les vues. |
 | | 6 | | | |
 
 ### Questions posées par le TP
@@ -73,18 +73,18 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 | Test | Résultat observé | Conforme à l'attendu ? |
 |---|---|---|
-| Nombre de vérifications écrites et nombre réussies | 20 écrites, 20 réussies | Oui |
-| `grep -rn "Database" app/Controllers app/Views` | | |
-| `grep -rnE "echo|<html|<div" app/Models` | | |
-| `grep -rnE "\$_GET|\$_POST" app/Models app/Views` | | |
+| Nombre de vérifications écrites et nombre réussies | 22 écrites, 22 réussies | Oui |
+| `grep -rn "Database" app/Controllers app/Views` | Aucune ligne affichée | Oui |
+| `grep -rnE "echo\|<html\|<div" app/Models` | Aucune ligne affichée | Oui |
+| `grep -rnE "\$_GET\|\$_POST" app/Models app/Views` | Aucune ligne affichée ; même résultat avec `grep -rnE '\$_(GET\|POST)' app/Models app/Views`, la commande corrigée | Oui |
 | Routes de la séance 3 conservées (codes 200, 404, 405, 302) | 34 requêtes rejouées : mêmes codes 200, 302, 404, 405 et 409 qu'en séance 3 | Oui |
 
 ---
 
 ## 4. Expérience A de la partie 5 : modifier une règle de gestion
 
-- **Règle ajoutée (durée maximale de 14 jours) et fichiers modifiés** :
-- **Même modification dans la séance 2 : fichiers concernés** :
+- **Règle ajoutée (durée maximale de 14 jours) et fichiers modifiés** : La règle est dans `app/Models/Pret.php` (constante `DUREE_MAX`), soit 1 fichier de code modifié, plus `tests/modeles.php` pour les deux tests.
+- **Même modification dans la séance 2 : fichiers concernés** : `formulaire.php` seulement, qui contient dans ses 213 lignes la validation, le SQL et le HTML.
 - **Conclusion sur la séparation des responsabilités** :
 
 ---
@@ -131,6 +131,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : La fonction `verifier()`, 20 vérifications, et une base temporaire supprimée même en cas d'erreur.
 - **Réponse rejetée ou modifiée, avec la raison** : Comparer le texte exact des messages d'erreur a été écarté : seul le champ fautif est vérifié, pour ne pas casser les tests quand un message change.
 - **Vérification effectuée (documentation, test, relecture du code)** : Un échec provoqué sur une copie donne bien le code de sortie 1.
+- **Apprentissage (une phrase, avec vos mots)** :
+
+### Échange n° 5
+
+- **Partie / niveau** : Partie 5 / niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : Ajoute la règle des 14 jours dans le modèle, avec un test pour chaque borne. (résumé)
+- **Réponse retenue (résumé)** : La constante `DUREE_MAX`, et le nombre de jours calculé entre les deux dates.
+- **Réponse rejetée ou modifiée, avec la raison** : Calculer la durée en secondes a été écarté, car un changement d'heure peut fausser le résultat.
+- **Vérification effectuée (documentation, test, relecture du code)** : 14 jours acceptés et 15 refusés, y compris au changement d'année.
 - **Apprentissage (une phrase, avec vos mots)** :
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*

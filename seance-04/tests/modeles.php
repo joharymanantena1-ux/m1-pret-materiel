@@ -66,6 +66,11 @@ verifier(
     array_keys(Pret::valider(formulaire(['date_retour' => date('Y-m-d', strtotime('-1 day'))]))) === ['date_retour'],
     'valider() refuse un retour avant la sortie'
 );
+verifier(Pret::valider(formulaire(['date_retour' => date('Y-m-d', strtotime('+14 days'))])) === [], 'valider() accepte un prêt de 14 jours');
+verifier(
+    array_keys(Pret::valider(formulaire(['date_retour' => date('Y-m-d', strtotime('+15 days'))]))) === ['date_retour'],
+    'valider() refuse un prêt de 15 jours'
+);
 
 // Enregistrement
 verifier(Pret::enregistrer(formulaire()) === true, 'enregistrer() enregistre le prêt');

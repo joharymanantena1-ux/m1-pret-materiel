@@ -7,6 +7,9 @@ use PDOException;
 
 class Pret
 {
+    // Durée maximale d'un prêt, en jours
+    public const DUREE_MAX = 14;
+
     public static function trouver(int $id): array|false
     {
         $stmt = Database::connexion()->prepare('SELECT * FROM prets WHERE id = :id');
@@ -55,6 +58,12 @@ class Pret
         return $d !== false && $d->format('Y-m-d') === $date;
     }
 
+    // Nombre de jours du calendrier entre deux dates valides (un changement d'heure ne fausse pas le résultat)
+    private static function duree(string $debut, string $fin): int
+    {
+        return (new DateTime($debut))->diff(new DateTime($fin))->days;
+    }
+
     // Renvoie les erreurs sous la forme champ => message ; tableau vide si les valeurs sont correctes
     public static function valider(array $valeurs): array
     {
@@ -89,6 +98,8 @@ class Pret
         } elseif (!isset($erreurs['date_sortie']) && $valeurs['date_retour'] < $valeurs['date_sortie']) {
             // Comparaison de chaînes possible : le format AAAA-MM-JJ suit l'ordre chronologique
             $erreurs['date_retour'] = 'Le retour prévu ne peut pas être antérieur à la date de sortie.';
+        } elseif (!isset($erreurs['date_sortie']) && self::duree($valeurs['date_sortie'], $valeurs['date_retour']) > self::DUREE_MAX) {
+            $erreurs['date_retour'] = 'Un prêt ne peut pas dépasser ' . self::DUREE_MAX . ' jours.';
         }
 
         return $erreurs;
