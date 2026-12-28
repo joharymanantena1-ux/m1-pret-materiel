@@ -38,7 +38,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | 13:16 → 13:17 | Mise en place | Sources de la séance 3 copiées dans `seance-04/`, journal créé et codes HTTP de référence relevés | Aucune | — |
-| | 1 | | | |
+| 13:21 → 13:23 | 1 | Écriture de la classe `Database` et du modèle `Equipement` avec les 5 méthodes de l'énoncé, plus `compter()` et `page()` pour la pagination. | La signature `tous($recherche)` ne permet ni tri ni pagination. | Deux méthodes séparées, avec la liste blanche du tri dans le modèle. |
 | | 2 | | | |
 | | 3 | | | |
 | | 4 | | | |
@@ -95,12 +95,12 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
+- **Partie / niveau** : Partie 1 / niveau 1
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : Complète `Database` et `Equipement` selon l'énoncé, avec le tri et la pagination dans des méthodes séparées. (résumé)
+- **Réponse retenue (résumé)** : Les deux classes, avec la liste blanche `COLONNES_TRI` dans le modèle, et `LIMIT` et `OFFSET` liés en entiers.
+- **Réponse rejetée ou modifiée, avec la raison** : Ajouter le tri et la page comme paramètres de `tous()` a été écarté, car l'énoncé fixe la signature.
+- **Vérification effectuée (documentation, test, relecture du code)** : `php -l` et un script temporaire sur une base temporaire (recherche avec apostrophe, tri injecté, identifiant inexistant).
 - **Apprentissage (une phrase, avec vos mots)** :
 
 ### Échange n° 2
