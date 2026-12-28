@@ -5,10 +5,10 @@
 | **Numéro ETU** | ETU 2404 |
 | **Nom et prénom** | ANDRIANJAFINORO Johary Manantena |
 | **Date** | 28/12/2026 |
-| **Durée réelle** | |
+| **Durée réelle** | 1 h 43 (13:16 → 14:59, du début de la mise en place au dernier commit de la séance), dont environ 17 min de génération et de tests par Claude Code et 25 min pour mes réponses, le reste en lecture et attente |
 | **Dépôt public** | https://github.com/joharymanantena1-ux/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-04/journal-seance-04.md` |
-| **Dernier commit** | |
+| **Dernier commit** | 4fe7df0 (Ajouter une réponse JSON pour les équipements (défi C), dernier commit de code) |
 | **Système et version de PHP** | macOS 26.7.3 (25G342) · PHP 8.5.7 (cli) (NTS), installé avec Homebrew |
 
 ---
@@ -49,23 +49,23 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 **Partie 1 : que signifie `static` devant une méthode ? Pourquoi la connexion est-elle conservée dans une propriété statique ? Quelle différence entre `self::` et `$this->` ?**
 
-> Réponse :
+> Réponse : Une méthode `static` appartient à la classe et se lance sans créer d’objet, on garde la connexion en propriété statique pour la réutiliser au lieu de la rouvrir à chaque fois, et `self::` vise la classe alors que `$this->` vise l’instance créée avec `new`.
 
 **Partie 2 : quand PHP appelle-t-il la fonction du chargeur ? Que se passe-t-il si le nom du fichier ne correspond pas au nom de la classe ?**
 
-> Réponse :
+> Réponse : PHP appelle l’autoload **au premier usage d’une classe non chargée** ; si le nom du fichier ne correspond pas, **il ne la trouve pas et lève une erreur fatale `Class not found`**.
 
 **Partie 3 : pourquoi la méthode `erreur()` du contrôleur de base est-elle publique ? Que gagne-t-on à regrouper la validation dans le modèle ?**
 
-> Réponse :
+> Réponse : `erreur()` est **publique** pour être appelée depuis n’importe quel contrôleur enfant ou routeur ; regrouper la validation dans le modèle **centralise les règles** et évite de les dupliquer partout.
 
 **Partie 4 : quelles parties de l'application restent impossibles à tester ainsi, et pourquoi ?**
 
-> Réponse :
+> Réponse : Les **couplages forts** (connexion BDD statique/Singleton, `new` en dur, appels HTTP/API externes, horloge/hasard, `$_GET`/`$_POST`/sessions et rendu HTML/UI) restent difficiles ou impossibles à isoler en test unitaire car ils fuient vers l’état global ou le réseau.
 
 **Partie 5 : combien de fichiers la règle des 14 jours a-t-elle demandé de modifier, et lesquels ? Comment se compare l'effort avec celui de la séance 2 ?**
 
-> Réponse :
+> Réponse : Concrètement, la règle n'a touché que deux fichiers de code — `app/Models/Pret.php` pour la poser et `tests/modeles.php` pour la vérifier — sans toucher ni aux contrôleurs ni aux vues. À la séance 2, ça aurait tenu dans un seul fichier (`formulaire.php`), mais comme il mélange validation, SQL et HTML, la règle est plus dure à repérer, le risque de régression est plus élevé et on ne peut pas la tester sans passer par la page. Au final, l'effort se vaut en volume, mais le changement est nettement plus propre et plus sûr en séance 4.
 
 ---
 
@@ -85,7 +85,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 - **Règle ajoutée (durée maximale de 14 jours) et fichiers modifiés** : La règle est dans `app/Models/Pret.php` (constante `DUREE_MAX`), soit 1 fichier de code modifié, plus `tests/modeles.php` pour les deux tests.
 - **Même modification dans la séance 2 : fichiers concernés** : `formulaire.php` seulement, qui contient dans ses 213 lignes la validation, le SQL et le HTML.
-- **Conclusion sur la séparation des responsabilités** :
+- **Conclusion sur la séparation des responsabilités** : Quand chaque partie a un seul rôle, une règle de gestion se modifie à un seul endroit. Pour la limite de 14 jours, seul le modèle Pret a changé, sans toucher aux contrôleurs ni aux vues, et des tests ont vérifié la règle sans navigateur. En séance 2, la même règle aurait été ajoutée au milieu du SQL et du HTML de formulaire.php.
 
 ---
 
@@ -101,7 +101,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : Les deux classes, avec la liste blanche `COLONNES_TRI` dans le modèle, et `LIMIT` et `OFFSET` liés en entiers.
 - **Réponse rejetée ou modifiée, avec la raison** : Ajouter le tri et la page comme paramètres de `tous()` a été écarté, car l'énoncé fixe la signature.
 - **Vérification effectuée (documentation, test, relecture du code)** : `php -l` et un script temporaire sur une base temporaire (recherche avec apostrophe, tri injecté, identifiant inexistant).
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Apprentissage (une phrase, avec vos mots)** : J'ai compris que ranger le SQL dans Database et Equipement permet de centraliser les requêtes au lieu de les éparpiller dans les pages et les formulaires.
 
 ### Échange n° 2
 
@@ -111,7 +111,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : Le chargeur de l'énoncé, et `DB_FILE` défini seulement s'il ne l'est pas déjà, pour les tests de la partie 4.
 - **Réponse rejetée ou modifiée, avec la raison** : Mettre tout de suite l'`index.php` final de l'énoncé a été écarté, car l'application n'aurait plus fonctionné.
 - **Vérification effectuée (documentation, test, relecture du code)** : `php essai.php` et 34 requêtes comparées à la séance 3, toutes identiques.
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Apprentissage (une phrase, avec vos mots)** : Avec le chargeur automatique, je n'ai plus besoin d'écrire des require manuels partout, à condition que le nom du fichier et le chemin correspondent exactement au nom de la classe.
 
 ### Échange n° 3
 
@@ -121,7 +121,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : Des contrôleurs courts, avec `Pret::enregistrer()` et `Pret::rendre()` en transaction, qui renvoient vrai ou faux.
 - **Réponse rejetée ou modifiée, avec la raison** : Les statistiques de l'accueil sont préparées par le contrôleur à partir de `decompte()`, pour ne pas changer la vue.
 - **Vérification effectuée (documentation, test, relecture du code)** : 34 requêtes comparées à la séance 3 : codes, pages et base identiques.
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Apprentissage (une phrase, avec vos mots)** : Un contrôleur doit rester court : il se contente de lire la requête, appeler le modèle et renvoyer la bonne réponse ou vue.
 
 ### Échange n° 4
 
@@ -131,7 +131,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : La fonction `verifier()`, 20 vérifications, et une base temporaire supprimée même en cas d'erreur.
 - **Réponse rejetée ou modifiée, avec la raison** : Comparer le texte exact des messages d'erreur a été écarté : seul le champ fautif est vérifié, pour ne pas casser les tests quand un message change.
 - **Vérification effectuée (documentation, test, relecture du code)** : Un échec provoqué sur une copie donne bien le code de sortie 1.
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Apprentissage (une phrase, avec vos mots)** : Tester un modèle avec un script m'a montré que l'on peut vérifier la logique métier rapidement sans passer par le navigateur ni toucher aux données réelles.
 
 ### Échange n° 5
 
@@ -141,7 +141,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : La constante `DUREE_MAX`, et le nombre de jours calculé entre les deux dates.
 - **Réponse rejetée ou modifiée, avec la raison** : Calculer la durée en secondes a été écarté, car un changement d'heure peut fausser le résultat.
 - **Vérification effectuée (documentation, test, relecture du code)** : 14 jours acceptés et 15 refusés, y compris au changement d'année.
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Apprentissage (une phrase, avec vos mots)** : En ajoutant la règle des 14 jours, j'ai vu que la modification restait localisée et plus sûre que dans l'ancienne structure mélangée.
 
 ### Échange n° 6
 
@@ -151,7 +151,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : `json()` dans le contrôleur de base, qui encode les données avant d'envoyer l'en-tête, et `api()` qui réutilise `Equipement::tous()`.
 - **Réponse rejetée ou modifiée, avec la raison** : Créer un contrôleur séparé pour l'API a été écarté, car c'est inutile pour une seule route.
 - **Vérification effectuée (documentation, test, relecture du code)** : `curl -i` (code 200, `Content-Type: application/json; charset=utf-8`), recherche `?q=ordi`, liste vide `[]` et `POST` refusé avec 405.
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Apprentissage (une phrase, avec vos mots)** : La réponse JSON utilise le même modèle que la page HTML, seul le format de présentation change.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
@@ -180,60 +180,65 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 **1. Rôle du modèle, de la vue et du contrôleur, en une phrase chacun**
 
-> 
+> * **Modèle :** c'est là où je garde les données, les requêtes SQL et les règles du projet (comme la limite de 14 jours), pour ne pas tout mélanger avec l'affichage.
+> * **Vue :** elle prend juste ce qu'on lui donne et s'occupe de la présentation (HTML, JSON, etc.).
+> * **Contrôleur :** il fait le lien entre ce que demande l'utilisateur, le modèle et la vue, sans faire le boulot à leur place.
 
 **2. Deux règles de dépendance entre modèle, vue et contrôleur**
 
-> 
+> 1. **Le modèle ne dépend ni de la vue ni du contrôleur** : il reste isolé (pas de `$_GET`, pas de HTML/JSON) pour rester réutilisable et testable.
+> 2. **La vue ne dépend pas du contrôleur et ne fait pas de logique métier** : elle se contente d'afficher les données qu'on lui passe, sans lancer de requêtes SQL ni modifier l'état.
 
 **3. Rôle du chargeur automatique et association d'une classe à un fichier**
 
-> 
+> Il charge les classes automatiquement au moment où tu t’en sers (fini les `require`), en transformant le nom de la classe et son namespace en chemin de fichier (ex. `App\Models\Pret` → `app/Models/Pret.php`).
 
 **4. Pourquoi tester un modèle sans passer par le navigateur ?**
 
-> 
+> Parce que ça va plus vite, ça isole la logique métier (sans HTML, routeur ou sessions) et tu vois tout de suite si la règle est bonne.
 
 **5. Différence entre une méthode `static` et une méthode d'instance, avec un exemple de chaque dans l'application**
 
-> 
+> * **`static`** : appartient à la classe, sans `new` (ex. `Database::connect()` pour la connexion partagée).
+> * **Instance** : appartient à un objet créé avec `new` et utilise `$this` (ex. valider ou enregistrer un `Pret` précis).
 
 **6. Deux limites de ce MVC fait maison**
 
-> 
+> * **Maintenance manuelle** : on doit écrire et maintenir nous-même le routeur, l’autoloader et la sécurité (CSRF, échappement, auth), contrairement à un framework éprouvé.
+> * **Fonctionnalités absentes** : pas d’ORM/migrations, pas de cache, pas de validation avancée ni d’injection de dépendances prête à l’emploi.
 
 ---
 
 ## 9. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
+- **Une notion maintenant claire** : la séparation des rôles. Le modèle lit la base et applique les règles, le contrôleur coordonne, la vue affiche. La règle des 14 jours n'a changé que le modèle Pret, plus ses tests.
+- **Une notion encore floue** : le chargement auto. Je comprends que App\Models\Pret mène à app/Models/Pret.php, mais je ne vois pas encore bien le moment exact où PHP appelle la fonction du chargeur.
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : seance-04/app/Core/Controller.php, ligne 25 : les options JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR, et ce que fait le signe | entre elles.
+- **Part du travail assistée par l'IA** (estimation en %) : environ 85 %. Le code, les tests et le journal factuel ont été faits avec Claude Code. Mon travail : choix du défi C, réponses aux questions, relecture et validation.
 - **Trois éléments de code écrits à la main qu'une bibliothèque pourrait fournir (pour la séance 5)** :
-  1.
-  2.
-  3.
-- **Question à poser en début de séance 5** :
+  1. le routeur (app/Core/Router.php) ;
+  2. la lecture de la requête (app/Core/Request.php) ;
+  3. le chargeur automatique (app/autoload.php), que Composer sait générer.
+- **Question à poser en début de séance 5** : avec Composer, que devient notre dossier app/Core/ : on le garde, ou une bibliothèque le remplace entièrement ?
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Écrire une classe PHP (méthodes, propriétés, `static`) | ☐ | ☐ | ☐ | ☐ |
-| Utiliser les espaces de noms et le chargement automatique | ☐ | ☐ | ☐ | ☐ |
-| Séparer modèle, vue et contrôleur | ☐ | ☐ | ☐ | ☐ |
-| Écrire un test automatisé simple | ☐ | ☐ | ☐ | ☐ |
-| Expliquer une règle de dépendance entre couches | ☐ | ☐ | ☐ | ☐ |
+| Écrire une classe PHP (méthodes, propriétés, `static`) | ☐ | ☐ | ☐ | ☑ |
+| Utiliser les espaces de noms et le chargement automatique | ☐ | ☑ | ☐ | ☐ |
+| Séparer modèle, vue et contrôleur | ☐ | ☐ | ☐ | ☑ |
+| Écrire un test automatisé simple | ☐ | ☐ | ☑ | ☐ |
+| Expliquer une règle de dépendance entre couches | ☐ | ☐ | ☑ | ☐ |
 
 ---
 
 ## 10. Liste de contrôle avant rendu
 
-- [ ] `php init.php`, `php tests/modeles.php` et `php -S localhost:8000 -t public` fonctionnent
-- [ ] Aucune requête SQL dans les contrôleurs et les vues, aucun HTML dans les modèles
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-04/` du dépôt public
-- [ ] Captures dans `journal/seance-04/captures/`
-- [ ] Sources placées dans `seance-04/`, commits poussés
+- [x] `php init.php`, `php tests/modeles.php` et `php -S localhost:8000 -t public` fonctionnent
+- [x] Aucune requête SQL dans les contrôleurs et les vues, aucun HTML dans les modèles
+- [x] Numéro ETU renseigné en tête de journal
+- [x] Journal placé dans `journal/seance-04/` du dépôt public
+- [x] Captures dans `journal/seance-04/captures/`
+- [x] Sources placées dans `seance-04/`, commits poussés
 - [ ] Tag `seance-04` créé et poussé
