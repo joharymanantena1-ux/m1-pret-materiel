@@ -41,7 +41,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 | 13:21 → 13:23 | 1 | Écriture de la classe `Database` et du modèle `Equipement` avec les 5 méthodes de l'énoncé, plus `compter()` et `page()` pour la pagination. | La signature `tous($recherche)` ne permet ni tri ni pagination. | Deux méthodes séparées, avec la liste blanche du tri dans le modèle. |
 | 13:33 → 13:34 | 2 | Écriture du chargeur `app/autoload.php`, `config.php` déplacé dans `config/` et `helpers.php` dans `app/`, puis `essai.php` lancé (4 équipements affichés) et supprimé. | `Router` et `Request` n'existent qu'en partie 3. | État intermédiaire : `index.php` garde l'ancien routeur de `src/` jusqu'à la partie 3. |
 | 13:41 → 13:48 | 3 | Écriture des classes `Request`, `Controller` et `Router`, des trois contrôleurs et du modèle `Pret`, vues déplacées sans changement dans `app/Views/`, puis `src/` et `templates/` supprimés. | `aujourdhui()`, dans les fonctions d'aide, lisait la date dans la base, ce que les règles interdisent. | `date('Y-m-d')`, avec le fuseau horaire réglé dans `config.php`. |
-| | 4 | | | |
+| 14:03 → 14:06 | 4 | Écriture de `tests/modeles.php`, avec 20 vérifications réussies sur une base temporaire. | S'assurer que la vraie base n'est jamais touchée. | `DB_FILE` défini avant la configuration, et empreinte `shasum` de la vraie base identique avant et après. |
 | | 5 | | | |
 | | 6 | | | |
 
@@ -73,7 +73,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 | Test | Résultat observé | Conforme à l'attendu ? |
 |---|---|---|
-| Nombre de vérifications écrites et nombre réussies | | |
+| Nombre de vérifications écrites et nombre réussies | 20 écrites, 20 réussies | Oui |
 | `grep -rn "Database" app/Controllers app/Views` | | |
 | `grep -rnE "echo|<html|<div" app/Models` | | |
 | `grep -rnE "\$_GET|\$_POST" app/Models app/Views` | | |
@@ -121,6 +121,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : Des contrôleurs courts, avec `Pret::enregistrer()` et `Pret::rendre()` en transaction, qui renvoient vrai ou faux.
 - **Réponse rejetée ou modifiée, avec la raison** : Les statistiques de l'accueil sont préparées par le contrôleur à partir de `decompte()`, pour ne pas changer la vue.
 - **Vérification effectuée (documentation, test, relecture du code)** : 34 requêtes comparées à la séance 3 : codes, pages et base identiques.
+- **Apprentissage (une phrase, avec vos mots)** :
+
+### Échange n° 4
+
+- **Partie / niveau** : Partie 4 / niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : Écris un script de tests des modèles selon l'énoncé, sur une base temporaire. (résumé)
+- **Réponse retenue (résumé)** : La fonction `verifier()`, 20 vérifications, et une base temporaire supprimée même en cas d'erreur.
+- **Réponse rejetée ou modifiée, avec la raison** : Comparer le texte exact des messages d'erreur a été écarté : seul le champ fautif est vérifié, pour ne pas casser les tests quand un message change.
+- **Vérification effectuée (documentation, test, relecture du code)** : Un échec provoqué sur une copie donne bien le code de sortie 1.
 - **Apprentissage (une phrase, avec vos mots)** :
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
