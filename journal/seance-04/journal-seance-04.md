@@ -40,7 +40,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 | 13:16 → 13:17 | Mise en place | Sources de la séance 3 copiées dans `seance-04/`, journal créé et codes HTTP de référence relevés | Aucune | — |
 | 13:21 → 13:23 | 1 | Écriture de la classe `Database` et du modèle `Equipement` avec les 5 méthodes de l'énoncé, plus `compter()` et `page()` pour la pagination. | La signature `tous($recherche)` ne permet ni tri ni pagination. | Deux méthodes séparées, avec la liste blanche du tri dans le modèle. |
 | 13:33 → 13:34 | 2 | Écriture du chargeur `app/autoload.php`, `config.php` déplacé dans `config/` et `helpers.php` dans `app/`, puis `essai.php` lancé (4 équipements affichés) et supprimé. | `Router` et `Request` n'existent qu'en partie 3. | État intermédiaire : `index.php` garde l'ancien routeur de `src/` jusqu'à la partie 3. |
-| | 3 | | | |
+| 13:41 → 13:48 | 3 | Écriture des classes `Request`, `Controller` et `Router`, des trois contrôleurs et du modèle `Pret`, vues déplacées sans changement dans `app/Views/`, puis `src/` et `templates/` supprimés. | `aujourdhui()`, dans les fonctions d'aide, lisait la date dans la base, ce que les règles interdisent. | `date('Y-m-d')`, avec le fuseau horaire réglé dans `config.php`. |
 | | 4 | | | |
 | | 5 | | | |
 | | 6 | | | |
@@ -77,7 +77,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 | `grep -rn "Database" app/Controllers app/Views` | | |
 | `grep -rnE "echo|<html|<div" app/Models` | | |
 | `grep -rnE "\$_GET|\$_POST" app/Models app/Views` | | |
-| Routes de la séance 3 conservées (codes 200, 404, 405, 302) | | |
+| Routes de la séance 3 conservées (codes 200, 404, 405, 302) | 34 requêtes rejouées : mêmes codes 200, 302, 404, 405 et 409 qu'en séance 3 | Oui |
 
 ---
 
@@ -111,6 +111,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : Le chargeur de l'énoncé, et `DB_FILE` défini seulement s'il ne l'est pas déjà, pour les tests de la partie 4.
 - **Réponse rejetée ou modifiée, avec la raison** : Mettre tout de suite l'`index.php` final de l'énoncé a été écarté, car l'application n'aurait plus fonctionné.
 - **Vérification effectuée (documentation, test, relecture du code)** : `php essai.php` et 34 requêtes comparées à la séance 3, toutes identiques.
+- **Apprentissage (une phrase, avec vos mots)** :
+
+### Échange n° 3
+
+- **Partie / niveau** : Partie 3 / niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : Écris les classes dans l'ordre de l'énoncé, en testant chaque route avant la suivante. (résumé)
+- **Réponse retenue (résumé)** : Des contrôleurs courts, avec `Pret::enregistrer()` et `Pret::rendre()` en transaction, qui renvoient vrai ou faux.
+- **Réponse rejetée ou modifiée, avec la raison** : Les statistiques de l'accueil sont préparées par le contrôleur à partir de `decompte()`, pour ne pas changer la vue.
+- **Vérification effectuée (documentation, test, relecture du code)** : 34 requêtes comparées à la séance 3 : codes, pages et base identiques.
 - **Apprentissage (une phrase, avec vos mots)** :
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
