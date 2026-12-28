@@ -39,7 +39,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 |---|---|---|---|---|
 | 13:16 → 13:17 | Mise en place | Sources de la séance 3 copiées dans `seance-04/`, journal créé et codes HTTP de référence relevés | Aucune | — |
 | 13:21 → 13:23 | 1 | Écriture de la classe `Database` et du modèle `Equipement` avec les 5 méthodes de l'énoncé, plus `compter()` et `page()` pour la pagination. | La signature `tous($recherche)` ne permet ni tri ni pagination. | Deux méthodes séparées, avec la liste blanche du tri dans le modèle. |
-| | 2 | | | |
+| 13:33 → 13:34 | 2 | Écriture du chargeur `app/autoload.php`, `config.php` déplacé dans `config/` et `helpers.php` dans `app/`, puis `essai.php` lancé (4 équipements affichés) et supprimé. | `Router` et `Request` n'existent qu'en partie 3. | État intermédiaire : `index.php` garde l'ancien routeur de `src/` jusqu'à la partie 3. |
 | | 3 | | | |
 | | 4 | | | |
 | | 5 | | | |
@@ -105,12 +105,12 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 2
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
+- **Partie / niveau** : Partie 2 / niveau 1
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : Écris le chargeur et le point d'entrée selon l'énoncé, sans casser l'application. (résumé)
+- **Réponse retenue (résumé)** : Le chargeur de l'énoncé, et `DB_FILE` défini seulement s'il ne l'est pas déjà, pour les tests de la partie 4.
+- **Réponse rejetée ou modifiée, avec la raison** : Mettre tout de suite l'`index.php` final de l'énoncé a été écarté, car l'application n'aurait plus fonctionné.
+- **Vérification effectuée (documentation, test, relecture du code)** : `php essai.php` et 34 requêtes comparées à la séance 3, toutes identiques.
 - **Apprentissage (une phrase, avec vos mots)** :
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*

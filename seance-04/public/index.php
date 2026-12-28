@@ -1,7 +1,10 @@
 <?php
-require __DIR__ . '/../src/config.php';
+require __DIR__ . '/../config/config.php';
+require RACINE . '/app/autoload.php';
+require RACINE . '/app/helpers.php';
+
+// Provisoire : à la partie suivante, new Router(...) et new Request() remplacent l'ancien routeur de src/
 require RACINE . '/src/db.php';
-require RACINE . '/src/helpers.php';
 require RACINE . '/src/router.php';
 require RACINE . '/src/actions.php';
 

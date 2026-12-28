@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/src/config.php';
+require __DIR__ . '/config/config.php';
 require __DIR__ . '/src/db.php';
 
 if (!is_dir(dirname(DB_FILE))) {

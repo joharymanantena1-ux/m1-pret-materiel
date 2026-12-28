@@ -1,6 +1,9 @@
 <?php
 define('RACINE', dirname(__DIR__));
-define('DB_FILE', RACINE . '/data/pret.sqlite');
+// Les tests définissent DB_FILE avant d'inclure ce fichier, pour ne pas toucher à la vraie base
+if (!defined('DB_FILE')) {
+    define('DB_FILE', RACINE . '/data/pret.sqlite');
+}
 define('FICHIER_ACCES', RACINE . '/data/acces.log');
 define('NOM_APPLICATION', 'Prêt de matériel');
 
