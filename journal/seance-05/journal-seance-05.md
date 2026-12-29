@@ -42,7 +42,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 | | 2 | Écriture du point d'entrée et des sept routes avec Flight, puis lecture du paramètre `q` avec l'objet de requête. | Les contrôleurs héritent encore de la classe `Controller`, supprimée seulement en partie 3. | État intermédiaire : `Controller` crée lui-même sa requête, et les pages 404 et 405 passent encore par sa méthode `erreur()`. |
 | | 3 | Contrôleurs réécrits sans héritage, fonctions `afficher()` et `erreur()` ajoutées, pages 404 et 405 gérées avec `Flight::map`, puis `Router`, `Request` et `Controller` supprimés. | Les fonctions `notFound` et `methodNotFound` s'exécutent sans tampon de sortie : une page affichée directement partirait avec le code 200. | `erreur()` capture la page, puis l'envoie avec son code par `Flight::halt()`. |
 | | 4 | Tableau de comparaison rempli à partir des fichiers des séances 4 et 5. | Une partie du code supprimé a été réécrite dans `app/helpers.php`. | Les lignes de nos fonctions d'aide sont indiquées dans la colonne de la séance 5. |
-| | 5 | | | |
+| | 5 | Lecture de `Router.php`, `Route.php` et `Engine.php` de Flight 3.19.6, puis codes 405 et 303 vérifiés avec `curl -i`. | L'énoncé cite `Router.php` et `Route.php`, mais le choix de la 405 n'y est pas. | Recherche de `methodNotFound` dans le code de Flight, trouvé dans `Engine.php`. |
 | | 6 | | | |
 
 ### Questions posées par le TP
@@ -103,9 +103,9 @@ Limites relevées en partie 3, gardées telles quelles :
 
 ## 4. Expérience de la partie 5 : lire le code de Flight
 
-- **Fichier et ligne où `@id:[0-9]+` devient une expression régulière** :
-- **Code obtenu pour `GET /prets/3/retour` et endroit du code source qui le décide** :
-- **Code de redirection par défaut de Flight, comparé à celui de la séance 4** :
+- **Fichier et ligne où `@id:[0-9]+` devient une expression régulière** : `vendor/flightphp/core/flight/net/Route.php`, lignes 151 à 162 : la ligne 156 écrit `(?P<id>[0-9]+)`, et la ligne 167 compare l'adresse avec `preg_match()`.
+- **Code obtenu pour `GET /prets/3/retour` et endroit du code source qui le décide** : 405, décidé dans `vendor/flightphp/core/flight/Engine.php`, lignes 701 et 702, quand l'adresse correspond à une route mais pas la méthode.
+- **Code de redirection par défaut de Flight, comparé à celui de la séance 4** : 303, écrit dans `vendor/flightphp/core/flight/Engine.php`, ligne 928 (`int $code = 303`), contre 302 en séance 4.
 
 ---
 
@@ -151,6 +151,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : Un nombre de lignes par fonction, plus deux lignes pour les différences de comportement de Flight.
 - **Réponse rejetée ou modifiée, avec la raison** : Compter les lignes par fichier a été écarté, car un même fichier contient plusieurs fonctions du tableau.
 - **Vérification effectuée (documentation, test, relecture du code)** : Comptage avec `sed` et `grep` sur les fichiers de la séance 4, et comparaison des deux dossiers avec `git diff --no-index`.
+- **Apprentissage (une phrase, avec vos mots)** :
+
+### Échange n° 5
+
+- **Partie / niveau** : Partie 5 / niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, lignes recherchées directement par Claude Code
+- **Prompt envoyé** : Trouve dans Flight les lignes exactes qui créent l'expression régulière, décident du code 405 et fixent le code de redirection. (résumé)
+- **Réponse retenue (résumé)** : `Route.php` ligne 156, `Engine.php` lignes 701 et 702, et `Engine.php` ligne 928.
+- **Réponse rejetée ou modifiée, avec la raison** : Citer `Router.php` ligne 287 pour la 405 a été écarté, car cette ligne mémorise seulement la route trouvée.
+- **Vérification effectuée (documentation, test, relecture du code)** : `curl -i` sur `GET /prets/3/retour` (405) et `POST /prets/3/retour` (303), et expression régulière affichée avec un script PHP.
 - **Apprentissage (une phrase, avec vos mots)** :
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
