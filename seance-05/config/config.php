@@ -5,6 +5,7 @@ if (!defined('DB_FILE')) {
     define('DB_FILE', RACINE . '/data/pret.sqlite');
 }
 define('FICHIER_ACCES', RACINE . '/data/acces.log');
+define('FICHIER_ERREURS', RACINE . '/data/erreurs.log');
 define('NOM_APPLICATION', 'Prêt de matériel');
 
 // php.ini règle PHP sur UTC : sans cette ligne, les heures du journal auraient 3 h de retard

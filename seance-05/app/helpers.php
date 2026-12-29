@@ -73,3 +73,15 @@ function journaliser_acces(string $methode, string $chemin): void
     $ligne = date('Y-m-d H:i:s') . ' ' . $methode . ' ' . $chemin . ' ' . http_response_code() . PHP_EOL;
     file_put_contents(FICHIER_ACCES, $ligne, FILE_APPEND | LOCK_EX);
 }
+
+// Ajoute au journal des erreurs le détail technique, qui n'est jamais affiché au visiteur
+function journaliser_erreur(Throwable $e): void
+{
+    $chemin = preg_replace('/[\x00-\x1F\x7F]/', '', chemin_courant());
+    $message = preg_replace('/[\x00-\x1F\x7F]/', '', $e->getMessage());
+    $texte = date('Y-m-d H:i:s') . ' ' . Flight::request()->method . ' ' . $chemin . ' '
+        . get_class($e) . ' : ' . $message . ' (' . $e->getFile() . ':' . $e->getLine() . ')' . PHP_EOL
+        . $e->getTraceAsString() . PHP_EOL;
+    // @ : si le journal n'est pas inscriptible, la page 500 doit quand même s'afficher
+    @file_put_contents(FICHIER_ERREURS, $texte, FILE_APPEND | LOCK_EX);
+}

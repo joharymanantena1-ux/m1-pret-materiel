@@ -43,7 +43,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 | | 3 | Contrôleurs réécrits sans héritage, fonctions `afficher()` et `erreur()` ajoutées, pages 404 et 405 gérées avec `Flight::map`, puis `Router`, `Request` et `Controller` supprimés. | Les fonctions `notFound` et `methodNotFound` s'exécutent sans tampon de sortie : une page affichée directement partirait avec le code 200. | `erreur()` capture la page, puis l'envoie avec son code par `Flight::halt()`. |
 | | 4 | Tableau de comparaison rempli à partir des fichiers des séances 4 et 5. | Une partie du code supprimé a été réécrite dans `app/helpers.php`. | Les lignes de nos fonctions d'aide sont indiquées dans la colonne de la séance 5. |
 | | 5 | Lecture de `Router.php`, `Route.php` et `Engine.php` de Flight 3.19.6, puis codes 405 et 303 vérifiés avec `curl -i`. | L'énoncé cite `Router.php` et `Route.php`, mais le choix de la 405 n'y est pas. | Recherche de `methodNotFound` dans le code de Flight, trouvé dans `Engine.php`. |
-| | 6 | | | |
+| | 6 | Défi C : `Flight::map('error')` affiche une page 500 dans la mise en page et écrit le détail dans `data/erreurs.log`. | Une erreur au milieu d'une vue laisse un morceau de page avant la page 500. | Les tampons de sortie sont vidés avant d'afficher la page 500. |
 
 ### Questions posées par le TP
 
@@ -93,9 +93,9 @@ Les lignes du tableau sont comptées sans les lignes vides. Au total, lignes vid
 | `GET /prets/3/retour` (route déclarée en POST seulement) | 405, avec l'en-tête `Allow: POST, OPTIONS` | Oui |
 | `php tests/modeles.php` | 22 vérifications, 0 échec(s) | Oui |
 
-Limites relevées en partie 3, gardées telles quelles :
+Limites relevées en partie 3 :
 
-- **Erreurs 500** : Flight affiche une page nue et n'écrit rien dans un journal.
+- **Erreurs 500** : Flight affiche une page nue et n'écrit rien dans un journal, ce que le défi C corrige en partie 6.
 - **En-tête `Allow`** : `PUT /prets/nouveau` annonce seulement `POST, OPTIONS`, alors que GET est aussi accepté.
 - **Double barre** : `GET //equipements` répond 404, alors que la séance 4 affichait l'accueil.
 
@@ -163,6 +163,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Vérification effectuée (documentation, test, relecture du code)** : `curl -i` sur `GET /prets/3/retour` (405) et `POST /prets/3/retour` (303), et expression régulière affichée avec un script PHP.
 - **Apprentissage (une phrase, avec vos mots)** :
 
+### Échange n° 6
+
+- **Partie / niveau** : Partie 6 / niveau 3 (défi C)
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : Gère les exceptions non attrapées avec une page 500 sans détail technique et un journal des erreurs. (résumé)
+- **Réponse retenue (résumé)** : `Flight::map('error')`, qui vide les tampons, écrit dans le journal, puis appelle `erreur(500, ...)`.
+- **Réponse rejetée ou modifiée, avec la raison** : Activer `flight.debug` a été écarté, car cette option affiche le détail de l'erreur au visiteur.
+- **Vérification effectuée (documentation, test, relecture du code)** : Exceptions provoquées sur une copie (contrôleur, vue, base, formulaire) : code 500, aucun détail dans la page et détail présent dans le journal.
+- **Apprentissage (une phrase, avec vos mots)** :
+
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
 ---
@@ -180,10 +190,10 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 ## 7. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
-- **Démarche suivie** :
-- **Résultat** (captures dans `journal/seance-05/captures/`) :
-- **Limites constatées** :
+- **Défi choisi** (A, B, C ou D) : C, page d'erreur générale.
+- **Démarche suivie** : `Flight::map('error')` remplace la page d'erreur de Flight par notre fonction `erreur()`, avec le code 500. La fonction `journaliser_erreur()` écrit la date, l'adresse, le message, le fichier et la ligne dans `data/erreurs.log`, ignoré par git. `display_errors` est désactivé dans `public/index.php`, pour que les erreurs non attrapées par Flight ne s'affichent pas dans la page.
+- **Résultat** (captures dans `journal/seance-05/captures/`) : Une exception provoquée sur une copie de l'application donne une page 500 sans détail technique, comme le montre `defi-1280.png`.
+- **Limites constatées** : Une erreur dans `config/routes.php` ou dans `layout.php` donne un code 500, mais pas la page d'erreur mise en forme. L'API renvoie la page 500 en HTML, pas en JSON. Le fichier `data/erreurs.log` grossit sans limite.
 
 ---
 

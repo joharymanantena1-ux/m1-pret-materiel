@@ -1,4 +1,7 @@
 <?php
+// Une erreur que Flight n'attrape pas va dans la sortie du serveur, jamais dans la page
+ini_set('display_errors', '0');
+
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../config/config.php';
 require RACINE . '/app/helpers.php';

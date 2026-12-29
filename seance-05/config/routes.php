@@ -20,3 +20,13 @@ Flight::map('methodNotFound', function (Route $route): void {
     Flight::response()->header('Allow', implode(', ', $route->methods));
     erreur(405, 'Méthode non autorisée pour cette adresse.');
 });
+
+Flight::map('error', function (Throwable $e): void {
+    // Retire les morceaux de page déjà produits avant l'erreur
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+
+    journaliser_erreur($e);
+    erreur(500, "Une erreur interne s'est produite. Réessayez plus tard.");
+});
