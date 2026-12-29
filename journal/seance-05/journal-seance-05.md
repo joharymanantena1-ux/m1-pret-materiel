@@ -49,11 +49,11 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 **Partie 1 : que contient `composer.lock` et pourquoi le versionne-t-on ? Quelle différence entre `composer install` et `composer update` ?**
 
-> Réponse :
+> Réponse : composer.lock contient la version exacte de Flight et des autres bibliothèques installées. On le versionne pour que tout le monde ait les mêmes versions. composer install installe les versions écrites dans composer.lock. composer update cherche des versions plus récentes et modifie composer.lock.
 
 **Partie 2 : qui crée l'objet contrôleur : votre code ou Flight ? Que se passe-t-il si une méthode de contrôleur déclare un paramètre `int $id` ? Notez le message d'erreur exact et son explication.**
 
-> Réponse :
+> Réponse : C'est Flight qui crée l'objet contrôleur, à partir de la classe indiquée dans la route. Avec int $id, la page répond 500 avec ce message : App\Controllers\EquipementController::detail(): Argument #1 ($id) must be of type int, string given, called in vendor/flightphp/core/flight/core/Dispatcher.php on line 344. Flight envoie l'identifiant sous forme de texte, et son fichier Dispatcher.php active strict_types=1, qui empêche PHP de le convertir en nombre. Il faut donc déclarer string $id, puis convertir avec (int) $id.
 
 **Partie 4 : quelle conclusion tirez-vous du tableau de comparaison : fonctions prises en charge par le micro-framework, et éléments restant à votre charge ?**
 
@@ -72,11 +72,11 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 Les lignes du tableau sont comptées sans les lignes vides. Au total, lignes vides comprises, quatre fichiers (125 lignes) ont été supprimés, et `helpers.php`, `routes.php` et `index.php` ont gagné 36 lignes.
 
-> Réponse :
+> Réponse : Flight prend en charge la lecture de la requête, la recherche de la bonne route, les paramètres d'URL, la redirection et le rendu des vues. Composer charge les classes. J'ai donc pu supprimer 4 fichiers, soit 125 lignes. Il me reste à écrire les modèles, la validation des données, les gabarits et les règles de gestion, comme la limite de 14 jours. J'ai aussi gardé de petites fonctions à moi : texte(), afficher() et erreur().
 
 **Partie 5 : quelle différence de comportement avec votre routeur de la séance 4 ? Qu'apporte la lecture du code source par rapport à la documentation ?**
 
-> Réponse :
+> Réponse : Flight redirige avec le code 303, alors que mon routeur utilisait 302. Il accepte aussi HEAD et OPTIONS, que mon routeur refusait avec un code 405. La documentation explique comment utiliser Flight. Le code source montre ce qu'il fait vraiment, dans la version installée.
 
 ---
 
@@ -141,7 +141,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : Des contrôleurs sans héritage, et les fonctions d'aide `afficher()`, `erreur()` et `texte()` dans `app/helpers.php`.
 - **Réponse rejetée ou modifiée, avec la raison** : Forcer le code 302 pour les redirections a été écarté, car l'énoncé demande d'observer celui de Flight.
 - **Vérification effectuée (documentation, test, relecture du code)** : 59 requêtes comparées à la séance 4 : les pages et la base sont identiques, sauf pour les requêtes HEAD et OPTIONS et le code des redirections.
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Apprentissage (une phrase, avec vos mots)** : Flight envoie l'identifiant sous forme de texte : je déclare string $id, puis je le convertis moi-même.
 
 ### Échange n° 4
 
@@ -151,7 +151,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : Un nombre de lignes par fonction, plus deux lignes pour les différences de comportement de Flight.
 - **Réponse rejetée ou modifiée, avec la raison** : Compter les lignes par fichier a été écarté, car un même fichier contient plusieurs fonctions du tableau.
 - **Vérification effectuée (documentation, test, relecture du code)** : Comptage avec `sed` et `grep` sur les fichiers de la séance 4, et comparaison des deux dossiers avec `git diff --no-index`.
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Apprentissage (une phrase, avec vos mots)** : Flight m'a fait supprimer 4 fichiers, mais les modèles, la validation et les règles de gestion restent à écrire.
 
 ### Échange n° 5
 
@@ -161,7 +161,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : `Route.php` ligne 156, `Engine.php` lignes 701 et 702, et `Engine.php` ligne 928.
 - **Réponse rejetée ou modifiée, avec la raison** : Citer `Router.php` ligne 287 pour la 405 a été écarté, car cette ligne mémorise seulement la route trouvée.
 - **Vérification effectuée (documentation, test, relecture du code)** : `curl -i` sur `GET /prets/3/retour` (405) et `POST /prets/3/retour` (303), et expression régulière affichée avec un script PHP.
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Apprentissage (une phrase, avec vos mots)** : Le code source montre ce que Flight fait vraiment, dans la version installée.
 
 ### Échange n° 6
 
@@ -171,7 +171,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : `Flight::map('error')`, qui vide les tampons, écrit dans le journal, puis appelle `erreur(500, ...)`.
 - **Réponse rejetée ou modifiée, avec la raison** : Activer `flight.debug` a été écarté, car cette option affiche le détail de l'erreur au visiteur.
 - **Vérification effectuée (documentation, test, relecture du code)** : Exceptions provoquées sur une copie (contrôleur, vue, base, formulaire) : code 500, aucun détail dans la page et détail présent dans le journal.
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Apprentissage (une phrase, avec vos mots)** : La page 500 ne montre aucun détail technique : le détail va dans un journal.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
@@ -184,7 +184,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
 | `Array to string conversion` dans `app/Controllers/EquipementController.php`, ligne 15 (page 500 pour `GET /equipements?q[]=a`) | Avec `?q[]=a`, `q` est un tableau que la ligne de l'énoncé convertit en texte : PHP émet un avertissement et Flight le transforme en exception. | Fonction `texte()` dans `app/helpers.php`, qui renvoie une valeur vide si `q` n'est pas un texte. | Vérifier le type d'une valeur reçue dans l'adresse avant de la convertir. |
-| `App\Controllers\EquipementController::detail(): Argument #1 ($id) must be of type int, string given, called in /Users/johary-manantena/Dev/Personnel/Master ITU/Master1/S07/TP Web/seance-05/vendor/flightphp/core/flight/core/Dispatcher.php on line 344` | Erreur provoquée volontairement : | Méthode `detail(string $id)` remise, avec la conversion `(int) $id` dans le contrôleur. | |
+| `App\Controllers\EquipementController::detail(): Argument #1 ($id) must be of type int, string given, called in /Users/johary-manantena/Dev/Personnel/Master ITU/Master1/S07/TP Web/seance-05/vendor/flightphp/core/flight/core/Dispatcher.php on line 344` | Erreur provoquée volontairement : Flight envoie l'identifiant sous forme de texte, et son fichier Dispatcher.php active strict_types=1, qui empêche PHP de le convertir en nombre. | Méthode `detail(string $id)` remise, avec la conversion `(int) $id` dans le contrôleur. | Déclarer string $id, puis convertir avec (int) $id. |
 | `Class "App\Modeles\Equipement" not found` (/Users/johary-manantena/Dev/Personnel/Master ITU/Master1/S07/TP Web/seance-05/app/Controllers/AccueilController.php:11) | Erreur provoquée volontairement : le « use » demande App\Modeles\Equipement, mais le dossier s'appelle Models, donc cette classe n'existe pas. | Remettre « use App\Models\Equipement; ». | Écrire l'espace de noms comme le nom du dossier, et ouvrir la page après chaque changement. |
 | `SQLSTATE[HY000]: General error: 1 no such column: designations` (/Users/johary-manantena/Dev/Personnel/Master ITU/Master1/S07/TP Web/seance-05/app/Models/Equipement.php:35) | Erreur provoquée volontairement : la requête utilise la colonne « designations », alors que la table equipements contient « designation », sans s. | Remettre « designation » dans la requête. | Vérifier le nom des colonnes dans schema.sql et lancer php tests/modeles.php. |
 | `Template file not found: /Users/johary-manantena/Dev/Personnel/Master ITU/Master1/S07/TP Web/seance-05/app/Views/formulair.php.` (/Users/johary-manantena/Dev/Personnel/Master ITU/Master1/S07/TP Web/seance-05/vendor/flightphp/core/flight/template/View.php:123) | Erreur provoquée volontairement : afficher() demande la vue « formulair », mais le fichier s'appelle formulaire.php. | Remettre afficher('formulaire', ...). | Copier le nom exact du fichier de app/Views/ et ouvrir la page dans le navigateur. |
@@ -204,60 +204,60 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 **1. Apport de Composer à un projet PHP**
 
-> 
+> Composer installe, met à jour et charge automatiquement les bibliothèques externes d'un projet PHP tout en garantissant les mêmes versions partout.
 
 **2. Pourquoi versionner `composer.lock` mais pas `vendor/` ?**
 
-> 
+> On ne versionne pas `vendor/` pour éviter d'alourdir le dépôt Git avec du code téléchargeable, mais on versionne `composer.lock` pour garantir que tout le monde installe exactement les mêmes versions des dépendances.
 
 **3. Comment Flight associe-t-il une route à une méthode de contrôleur ?**
 
-> 
+> Flight associe une route à une méthode de contrôleur en passant un callable dans `Flight::route()` (comme `[$controller, 'methode']` ou `[Controller::class, 'methode']`) ou en déclarant un groupe de routes REST avec `Flight::resource()`.
 
 **4. Un comportement de Flight qui a différé de votre routeur de la séance 4**
 
-> 
+> Flight redirige avec le code 303, alors que mon routeur de la séance 4 utilisait le code 302.
 
 **5. Deux éléments que Flight ne fournit pas et que l'application doit toujours écrire**
 
-> 
+> Les modèles et la validation des données.
 
 **6. Une raison d'utiliser un micro-framework et une raison de s'en passer**
 
-> 
+> Raison de l'utiliser : j'ai pu supprimer 4 fichiers, soit 125 lignes. Raison de s'en passer : il faut parfois lire son code source pour savoir ce qu'il fait vraiment.
 
 ---
 
 ## 9. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
+- **Une notion maintenant claire** : Le chargement des classes : Composer trouve le fichier d'une classe à partir de son espace de noms.
+- **Une notion encore floue** : Les tampons de sortie : pourquoi capturer une page avant de l'envoyer.
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : seance-05/app/helpers.php, ligne 24 : `ob_start();`
+- **Part du travail assistée par l'IA** (estimation en %) : environ 85 %
 - **Résultat de l'installation de Docker (pour la séance 6)** :
-  1.
-  2.
-  3.
-- **Question à poser en début de séance 6** :
+  1. `docker --version` affiche `Docker version 29.6.1, build 8900f1d`, sur macOS 26.7.5.
+  2. `docker run hello-world` affiche « Hello from Docker! » et « This message shows that your installation appears to be working correctly. »
+  3. Aucun problème d'installation rencontré.
+- **Question à poser en début de séance 6** : Avec Docker, faut-il encore lancer `composer install` et `php init.php` sur chaque machine, ou le conteneur s'en charge-t-il ?
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Utiliser Composer (`require`, `install`, `dump-autoload`) | ☐ | ☐ | ☐ | ☐ |
-| Déclarer des routes avec contraintes | ☐ | ☐ | ☐ | ☐ |
-| Lire et produire une requête et une réponse HTTP avec un framework | ☐ | ☐ | ☐ | ☐ |
-| Lire le code source d'une bibliothèque | ☐ | ☐ | ☐ | ☐ |
-| Comparer code maison et framework | ☐ | ☐ | ☐ | ☐ |
+| Utiliser Composer (`require`, `install`, `dump-autoload`) | ☐ | ☐ | ☑ | ☐ |
+| Déclarer des routes avec contraintes | ☐ | ☑ | ☐ | ☐ |
+| Lire et produire une requête et une réponse HTTP avec un framework | ☐ | ☑ | ☐ | ☐ |
+| Lire le code source d'une bibliothèque | ☐ | ☑ | ☐ | ☐ |
+| Comparer code maison et framework | ☐ | ☑ | ☐ | ☐ |
 
 ---
 
 ## 10. Liste de contrôle avant rendu
 
-- [ ] `composer install`, `php init.php`, `php tests/modeles.php` et `php -S localhost:8000 -t public` fonctionnent
-- [ ] `composer.json` et `composer.lock` versionnés, `vendor/` ignoré
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-05/` du dépôt public
-- [ ] Captures dans `journal/seance-05/captures/`
-- [ ] Sources placées dans `seance-05/`, commits poussés
+- [x] `composer install`, `php init.php`, `php tests/modeles.php` et `php -S localhost:8000 -t public` fonctionnent
+- [x] `composer.json` et `composer.lock` versionnés, `vendor/` ignoré
+- [x] Numéro ETU renseigné en tête de journal
+- [x] Journal placé dans `journal/seance-05/` du dépôt public
+- [x] Captures dans `journal/seance-05/captures/`
+- [x] Sources placées dans `seance-05/`, commits poussés
 - [ ] Tag `seance-05` créé et poussé
