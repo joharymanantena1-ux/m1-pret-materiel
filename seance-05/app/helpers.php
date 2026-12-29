@@ -5,6 +5,12 @@ function chemin_courant(): string
     return $chemin === '/' ? '/' : rtrim($chemin, '/');
 }
 
+// Une valeur absente ou non textuelle (?q[]=a) vaut ''
+function texte(mixed $valeur): string
+{
+    return is_string($valeur) ? trim($valeur) : '';
+}
+
 // Échappe un texte avant affichage dans une page HTML
 function e(?string $texte): string
 {

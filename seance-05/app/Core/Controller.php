@@ -3,8 +3,11 @@ namespace App\Core;
 
 class Controller
 {
-    public function __construct(protected Request $requete)
+    protected Request $requete;
+
+    public function __construct()
     {
+        $this->requete = new Request();
     }
 
     // Exécute la vue avec ses données, capture son affichage puis l'insère dans la mise en page

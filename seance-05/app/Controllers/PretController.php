@@ -49,8 +49,9 @@ class PretController extends Controller
         $this->afficherFormulaire($saisie, $erreurs);
     }
 
-    public function retour(int $id): void
+    public function retour(string $id): void
     {
+        $id = (int) $id;
         $pret = Pret::trouver($id);
         if ($pret === false) {
             $this->erreur(404, 'Prêt introuvable.');

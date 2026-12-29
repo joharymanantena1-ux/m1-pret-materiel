@@ -4,6 +4,7 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Models\Equipement;
 use App\Models\Pret;
+use Flight;
 
 class EquipementController extends Controller
 {
@@ -11,7 +12,7 @@ class EquipementController extends Controller
 
     public function liste(): void
     {
-        $q = $this->requete->get('q');
+        $q = texte(Flight::request()->query->q);
         $tri = $this->requete->get('tri');
         $tri = array_key_exists($tri, Equipement::COLONNES_TRI) ? $tri : 'reference';
         $ordre = $this->requete->get('ordre') === 'desc' ? 'desc' : 'asc';
@@ -36,8 +37,9 @@ class EquipementController extends Controller
         ], 'Équipements');
     }
 
-    public function detail(int $id): void
+    public function detail(string $id): void
     {
+        $id = (int) $id;
         $equipement = Equipement::trouver($id);
         if ($equipement === false) {
             $this->erreur(404, 'Équipement introuvable.');
@@ -51,7 +53,7 @@ class EquipementController extends Controller
 
     public function api(): void
     {
-        $this->json(Equipement::tous($this->requete->get('q')));
+        $this->json(Equipement::tous(texte(Flight::request()->query->q)));
     }
 
     // Liens des en-têtes : la colonne active inverse son sens, une autre colonne commence en croissant (page 1)

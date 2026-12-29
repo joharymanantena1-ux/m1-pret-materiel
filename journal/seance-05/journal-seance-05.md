@@ -39,7 +39,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 |---|---|---|---|---|
 | | Mise en place | Sources de la séance 4 copiées dans `seance-05/`, Flight 3.19.6 installé avec Composer, `vendor/` ajouté au `.gitignore` et codes HTTP de référence relevés sur la séance 4. | Aucune | — |
 | | 1 | Section `autoload` ajoutée dans `composer.json`, chargeur régénéré, `app/autoload.php` supprimé et son inclusion remplacée dans `index.php`, `init.php` et `tests/modeles.php`. | `composer validate` signale l'absence de description et de licence. | Vérification refaite avec `--no-check-publish`, car le projet n'est pas publié sur Packagist : le fichier est valide, avec un avertissement sur la licence. |
-| | 2 | | | |
+| | 2 | Écriture du point d'entrée et des sept routes avec Flight, puis lecture du paramètre `q` avec l'objet de requête. | Les contrôleurs héritent encore de la classe `Controller`, supprimée seulement en partie 3. | État intermédiaire : `Controller` crée lui-même sa requête, et les pages 404 et 405 passent encore par sa méthode `erreur()`. |
 | | 3 | | | |
 | | 4 | | | |
 | | 5 | | | |
@@ -104,13 +104,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 2
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Partie / niveau** : Partie 2 / niveau 1
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : Déclare les premières routes avec Flight selon l'énoncé, en gardant toute l'application fonctionnelle. (résumé)
+- **Réponse retenue (résumé)** : Les sept routes dans `config/routes.php`, la casse des adresses respectée avec `flight.case_sensitive`, et la surcharge de la méthode HTTP désactivée avec `flight.allow_method_override`.
+- **Réponse rejetée ou modifiée, avec la raison** : La ligne de l'énoncé qui lit `q` a été remplacée par une fonction `texte()`, car elle donne une erreur 500 avec `?q[]=a`.
+- **Vérification effectuée (documentation, test, relecture du code)** : 60 requêtes comparées à la séance 4 : seuls les codes de `HEAD /` (200) et de `OPTIONS /equipements` (204) changent.
+- **Apprentissage (une phrase, avec vos mots)** : La contrainte [0-9]+ fait refuser une adresse comme /equipements/abc par Flight avant même d'appeler mon contrôleur.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
@@ -122,7 +122,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
-| | | | |
+| `Array to string conversion` dans `app/Controllers/EquipementController.php`, ligne 15 (page 500 pour `GET /equipements?q[]=a`) | Avec `?q[]=a`, `q` est un tableau que la ligne de l'énoncé convertit en texte : PHP émet un avertissement et Flight le transforme en exception. | Fonction `texte()` dans `app/helpers.php`, qui renvoie une valeur vide si `q` n'est pas un texte. | Vérifier le type d'une valeur reçue dans l'adresse avant de la convertir. |
 
 ---
 
