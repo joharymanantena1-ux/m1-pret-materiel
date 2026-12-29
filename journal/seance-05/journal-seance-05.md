@@ -8,7 +8,7 @@
 | **Durée réelle** | 2 h 05 (13:26 → 15:31) |
 | **Dépôt public** | https://github.com/joharymanantena1-ux/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-05/journal-seance-05.md` |
-| **Dernier commit** | 1201085 (Simplifier les pages d'erreur) |
+| **Dernier commit** | 1201085 (Simplifier les pages d'erreur, suite du défi C) |
 | **Système et version de Composer et PHP** | macOS 26.7.5 (25G450) · Composer 2.10.1 · PHP 8.5.7 (cli) (NTS), installé avec Homebrew |
 
 ---
@@ -175,7 +175,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 7
 
-Aide d'une IA pour rédiger les réponses aux questions du TP, les apprentissages et les causes des erreurs provoquées.
+Aide d'une IA pour rédiger les réponses aux questions du TP, les apprentissages et les causes des erreurs provoquées, et pour formuler les réponses 4 à 6 de la section 8.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
