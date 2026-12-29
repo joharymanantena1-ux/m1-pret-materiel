@@ -4,11 +4,11 @@
 |---|---|
 | **Numéro ETU** | ETU 2404 |
 | **Nom et prénom** | ANDRIANJAFINORO Johary Manantena |
-| **Date** |  |
-| **Durée réelle** | |
+| **Date** | 29/12/2026 |
+| **Durée réelle** | 2 h 05 (13:26 → 15:31) |
 | **Dépôt public** | https://github.com/joharymanantena1-ux/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-05/journal-seance-05.md` |
-| **Dernier commit** | |
+| **Dernier commit** | 1201085 (Simplifier les pages d'erreur) |
 | **Système et version de Composer et PHP** | macOS 26.7.5 (25G450) · Composer 2.10.1 · PHP 8.5.7 (cli) (NTS), installé avec Homebrew |
 
 ---
@@ -37,13 +37,13 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
-| | Mise en place | Sources de la séance 4 copiées dans `seance-05/`, Flight 3.19.6 installé avec Composer, `vendor/` ajouté au `.gitignore` et codes HTTP de référence relevés sur la séance 4. | Aucune | — |
-| | 1 | Section `autoload` ajoutée dans `composer.json`, chargeur régénéré, `app/autoload.php` supprimé et son inclusion remplacée dans `index.php`, `init.php` et `tests/modeles.php`. | `composer validate` signale l'absence de description et de licence. | Vérification refaite avec `--no-check-publish`, car le projet n'est pas publié sur Packagist : le fichier est valide, avec un avertissement sur la licence. |
-| | 2 | Écriture du point d'entrée et des sept routes avec Flight, puis lecture du paramètre `q` avec l'objet de requête. | Les contrôleurs héritent encore de la classe `Controller`, supprimée seulement en partie 3. | État intermédiaire : `Controller` crée lui-même sa requête, et les pages 404 et 405 passent encore par sa méthode `erreur()`. |
-| | 3 | Contrôleurs réécrits sans héritage, fonctions `afficher()` et `erreur()` ajoutées, pages 404 et 405 gérées avec `Flight::map`, puis `Router`, `Request` et `Controller` supprimés. | Les fonctions `notFound` et `methodNotFound` s'exécutent sans tampon de sortie : une page affichée directement partirait avec le code 200. | `erreur()` capture la page, puis l'envoie avec son code par `Flight::halt()`. |
-| | 4 | Tableau de comparaison rempli à partir des fichiers des séances 4 et 5. | Une partie du code supprimé a été réécrite dans `app/helpers.php`. | Les lignes de nos fonctions d'aide sont indiquées dans la colonne de la séance 5. |
-| | 5 | Lecture de `Router.php`, `Route.php` et `Engine.php` de Flight 3.19.6, puis codes 405 et 303 vérifiés avec `curl -i`. | L'énoncé cite `Router.php` et `Route.php`, mais le choix de la 405 n'y est pas. | Recherche de `methodNotFound` dans le code de Flight, trouvé dans `Engine.php`. |
-| | 6 | Défi C : `Flight::map('error')` affiche une page 500 dans la mise en page et écrit le détail dans `data/erreurs.log`. | Une erreur au milieu d'une vue laisse un morceau de page avant la page 500. | Les tampons de sortie sont vidés avant d'afficher la page 500. |
+| 13:27 | Mise en place | Sources de la séance 4 copiées dans `seance-05/`, Flight 3.19.6 installé avec Composer, `vendor/` ajouté au `.gitignore` et codes HTTP de référence relevés sur la séance 4. | Aucune | — |
+| 13:41 | 1 | Section `autoload` ajoutée dans `composer.json`, chargeur régénéré, `app/autoload.php` supprimé et son inclusion remplacée dans `index.php`, `init.php` et `tests/modeles.php`. | `composer validate` signale l'absence de description et de licence. | Vérification refaite avec `--no-check-publish`, car le projet n'est pas publié sur Packagist : le fichier est valide, avec un avertissement sur la licence. |
+| 13:56 | 2 | Écriture du point d'entrée et des sept routes avec Flight, puis lecture du paramètre `q` avec l'objet de requête. | Les contrôleurs héritent encore de la classe `Controller`, supprimée seulement en partie 3. | État intermédiaire : `Controller` crée lui-même sa requête, et les pages 404 et 405 passent encore par sa méthode `erreur()`. |
+| 14:11 | 3 | Contrôleurs réécrits sans héritage, fonctions `afficher()` et `erreur()` ajoutées, pages 404 et 405 gérées avec `Flight::map`, puis `Router`, `Request` et `Controller` supprimés. | Les fonctions `notFound` et `methodNotFound` s'exécutent sans tampon de sortie : une page affichée directement partirait avec le code 200. | `erreur()` capture la page, puis l'envoie avec son code par `Flight::halt()`. |
+| 14:35 | 4 | Tableau de comparaison rempli à partir des fichiers des séances 4 et 5. | Une partie du code supprimé a été réécrite dans `app/helpers.php`. | Les lignes de nos fonctions d'aide sont indiquées dans la colonne de la séance 5. |
+| 14:42 | 5 | Lecture de `Router.php`, `Route.php` et `Engine.php` de Flight 3.19.6, puis codes 405 et 303 vérifiés avec `curl -i`. | L'énoncé cite `Router.php` et `Route.php`, mais le choix de la 405 n'y est pas. | Recherche de `methodNotFound` dans le code de Flight, trouvé dans `Engine.php`. |
+| 14:56 | 6 | Défi C : `Flight::map('error')` affiche une page 500 dans la mise en page et écrit le détail dans `data/erreurs.log`. | Une erreur au milieu d'une vue laisse un morceau de page avant la page 500. | Les tampons de sortie sont vidés avant d'afficher la page 500. |
 
 ### Questions posées par le TP
 
@@ -173,6 +173,10 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Vérification effectuée (documentation, test, relecture du code)** : Exceptions provoquées sur une copie (contrôleur, vue, base, formulaire) : code 500, aucun détail dans la page et détail présent dans le journal.
 - **Apprentissage (une phrase, avec vos mots)** : La page 500 ne montre aucun détail technique : le détail va dans un journal.
 
+### Échange n° 7
+
+Aide d'une IA pour rédiger les réponses aux questions du TP, les apprentissages et les causes des erreurs provoquées.
+
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
 ---
@@ -186,7 +190,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 | `Array to string conversion` dans `app/Controllers/EquipementController.php`, ligne 15 (page 500 pour `GET /equipements?q[]=a`) | Avec `?q[]=a`, `q` est un tableau que la ligne de l'énoncé convertit en texte : PHP émet un avertissement et Flight le transforme en exception. | Fonction `texte()` dans `app/helpers.php`, qui renvoie une valeur vide si `q` n'est pas un texte. | Vérifier le type d'une valeur reçue dans l'adresse avant de la convertir. |
 | `App\Controllers\EquipementController::detail(): Argument #1 ($id) must be of type int, string given, called in /Users/johary-manantena/Dev/Personnel/Master ITU/Master1/S07/TP Web/seance-05/vendor/flightphp/core/flight/core/Dispatcher.php on line 344` | Erreur provoquée volontairement : Flight envoie l'identifiant sous forme de texte, et son fichier Dispatcher.php active strict_types=1, qui empêche PHP de le convertir en nombre. | Méthode `detail(string $id)` remise, avec la conversion `(int) $id` dans le contrôleur. | Déclarer string $id, puis convertir avec (int) $id. |
 | `Class "App\Modeles\Equipement" not found` (/Users/johary-manantena/Dev/Personnel/Master ITU/Master1/S07/TP Web/seance-05/app/Controllers/AccueilController.php:11) | Erreur provoquée volontairement : le « use » demande App\Modeles\Equipement, mais le dossier s'appelle Models, donc cette classe n'existe pas. | Remettre « use App\Models\Equipement; ». | Écrire l'espace de noms comme le nom du dossier, et ouvrir la page après chaque changement. |
-| `SQLSTATE[HY000]: General error: 1 no such column: designations` (/Users/johary-manantena/Dev/Personnel/Master ITU/Master1/S07/TP Web/seance-05/app/Models/Equipement.php:35) | Erreur provoquée volontairement : la requête utilise la colonne « designations », alors que la table equipements contient « designation », sans s. | Remettre « designation » dans la requête. | Vérifier le nom des colonnes dans schema.sql et lancer php tests/modeles.php. |
+| `SQLSTATE[HY000]: General error: 1 no such column: designations` (/Users/johary-manantena/Dev/Personnel/Master ITU/Master1/S07/TP Web/seance-05/app/Models/Equipement.php:35) | Erreur provoquée volontairement : la requête utilise la colonne « designations », alors que la table equipements contient « designation », sans s. | Remettre « designation » dans la requête. | Vérifier le nom des colonnes dans schema.sql et ouvrir la page /equipements. |
 | `Template file not found: /Users/johary-manantena/Dev/Personnel/Master ITU/Master1/S07/TP Web/seance-05/app/Views/formulair.php.` (/Users/johary-manantena/Dev/Personnel/Master ITU/Master1/S07/TP Web/seance-05/vendor/flightphp/core/flight/template/View.php:123) | Erreur provoquée volontairement : afficher() demande la vue « formulair », mais le fichier s'appelle formulaire.php. | Remettre afficher('formulaire', ...). | Copier le nom exact du fichier de app/Views/ et ouvrir la page dans le navigateur. |
 
 ---
