@@ -1,5 +1,5 @@
 <?php
-// Mise en page commune : $titre et $contenu viennent de vue()
+// Mise en page commune : $titre et $contenu viennent d'afficher()
 // Rubrique active d'après le chemin courant ; une fiche n'est qu'une sous-page de la rubrique Équipements
 $chemin = chemin_courant();
 $estFiche = preg_match('#^/equipements/\d+$#', $chemin) === 1;

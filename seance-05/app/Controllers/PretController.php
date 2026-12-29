@@ -1,11 +1,11 @@
 <?php
 namespace App\Controllers;
 
-use App\Core\Controller;
 use App\Models\Equipement;
 use App\Models\Pret;
+use Flight;
 
-class PretController extends Controller
+class PretController
 {
     public function formulaire(): void
     {
@@ -13,7 +13,7 @@ class PretController extends Controller
             'emprunteur'  => '',
             'email'       => '',
             // filter_var renvoie false pour une valeur invalide, donc 0 après (int)
-            'equipement'  => (int) filter_var($this->requete->get('equipement'), FILTER_VALIDATE_INT),
+            'equipement'  => (int) filter_var(texte(Flight::request()->query->equipement), FILTER_VALIDATE_INT),
             'date_sortie' => aujourdhui(),
             'date_retour' => '',
             'remarques'   => '',
@@ -23,18 +23,19 @@ class PretController extends Controller
     public function enregistrer(): void
     {
         $saisie = [
-            'emprunteur'  => $this->requete->post('emprunteur'),
-            'email'       => $this->requete->post('email'),
-            'equipement'  => (int) $this->requete->post('equipement'),
-            'date_sortie' => $this->requete->post('date_sortie'),
-            'date_retour' => $this->requete->post('date_retour'),
-            'remarques'   => $this->requete->post('remarques'),
+            'emprunteur'  => texte(Flight::request()->data->emprunteur),
+            'email'       => texte(Flight::request()->data->email),
+            'equipement'  => (int) texte(Flight::request()->data->equipement),
+            'date_sortie' => texte(Flight::request()->data->date_sortie),
+            'date_retour' => texte(Flight::request()->data->date_retour),
+            'remarques'   => texte(Flight::request()->data->remarques),
         ];
 
         $erreurs = Pret::valider($saisie);
         if (!$erreurs) {
             if (Pret::enregistrer($saisie)) {
-                $this->rediriger('/equipements/' . $saisie['equipement']);
+                Flight::redirect(url('/equipements/' . $saisie['equipement']));
+                return;
             }
             $erreurs['equipement'] = "L'équipement n'est plus disponible : le prêt n'a pas été enregistré.";
         }
@@ -54,20 +55,20 @@ class PretController extends Controller
         $id = (int) $id;
         $pret = Pret::trouver($id);
         if ($pret === false) {
-            $this->erreur(404, 'Prêt introuvable.');
+            erreur(404, 'Prêt introuvable.');
         }
 
         if (!Pret::rendre($id)) {
-            $this->erreur(409, 'Ce prêt est déjà rendu.');
+            erreur(409, 'Ce prêt est déjà rendu.');
         }
 
-        $this->rediriger('/equipements/' . (int) $pret['equipement_id']);
+        Flight::redirect(url('/equipements/' . (int) $pret['equipement_id']));
     }
 
     // Formulaire vide en GET, ré-affiché avec la saisie et les messages après un POST refusé
     private function afficherFormulaire(array $saisie, array $erreurs = []): void
     {
-        $this->vue('formulaire', [
+        afficher('formulaire', [
             'saisie'      => $saisie,
             'erreurs'     => $erreurs,
             'disponibles' => Equipement::disponibles(),

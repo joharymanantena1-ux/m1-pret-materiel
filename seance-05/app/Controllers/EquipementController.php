@@ -1,29 +1,28 @@
 <?php
 namespace App\Controllers;
 
-use App\Core\Controller;
 use App\Models\Equipement;
 use App\Models\Pret;
 use Flight;
 
-class EquipementController extends Controller
+class EquipementController
 {
     private const PAR_PAGE = 10;
 
     public function liste(): void
     {
         $q = texte(Flight::request()->query->q);
-        $tri = $this->requete->get('tri');
+        $tri = texte(Flight::request()->query->tri);
         $tri = array_key_exists($tri, Equipement::COLONNES_TRI) ? $tri : 'reference';
-        $ordre = $this->requete->get('ordre') === 'desc' ? 'desc' : 'asc';
+        $ordre = texte(Flight::request()->query->ordre) === 'desc' ? 'desc' : 'asc';
 
         // Page entière ramenée entre 1 et la dernière page (valeur invalide => 1, aucun résultat => 1)
         $total = Equipement::compter($q);
         $nbPages = max(1, (int) ceil($total / self::PAR_PAGE));
-        $page = (int) filter_var($this->requete->get('page'), FILTER_VALIDATE_INT);
+        $page = (int) filter_var(texte(Flight::request()->query->page), FILTER_VALIDATE_INT);
         $page = min(max($page, 1), $nbPages);
 
-        $this->vue('liste', [
+        afficher('liste', [
             'q'           => $q,
             'tri'         => $tri,
             'ordre'       => $ordre,
@@ -42,10 +41,10 @@ class EquipementController extends Controller
         $id = (int) $id;
         $equipement = Equipement::trouver($id);
         if ($equipement === false) {
-            $this->erreur(404, 'Équipement introuvable.');
+            erreur(404, 'Équipement introuvable.');
         }
 
-        $this->vue('detail', [
+        afficher('detail', [
             'equipement' => $equipement,
             'historique' => Pret::deEquipement($id),
         ], $equipement['reference'] . ' ' . $equipement['designation']);
@@ -53,7 +52,10 @@ class EquipementController extends Controller
 
     public function api(): void
     {
-        $this->json(Equipement::tous(texte(Flight::request()->query->q)));
+        $equipements = Equipement::tous(texte(Flight::request()->query->q));
+        Flight::json($equipements, 200, true, 'utf-8', JSON_UNESCAPED_UNICODE);
+        // Flight::json n'indique pas l'encodage dans l'en-tête
+        Flight::response()->header('Content-Type', 'application/json; charset=utf-8');
     }
 
     // Liens des en-têtes : la colonne active inverse son sens, une autre colonne commence en croissant (page 1)

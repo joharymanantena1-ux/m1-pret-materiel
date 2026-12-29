@@ -1,7 +1,7 @@
 <?php
 function chemin_courant(): string
 {
-    $chemin = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
+    $chemin = parse_url(Flight::request()->url, PHP_URL_PATH) ?: '/';
     return $chemin === '/' ? '/' : rtrim($chemin, '/');
 }
 
@@ -9,6 +9,24 @@ function chemin_courant(): string
 function texte(mixed $valeur): string
 {
     return is_string($valeur) ? trim($valeur) : '';
+}
+
+// Rend la vue dans la variable $contenu, puis la mise en page qui l'affiche
+function afficher(string $gabarit, array $donnees = [], string $titre = NOM_APPLICATION): void
+{
+    Flight::render($gabarit, $donnees, 'contenu');
+    Flight::render('layout', ['titre' => $titre]);
+}
+
+// La page est capturée, pas affichée : le code HTTP doit partir avant elle
+function erreur(int $code, string $message): never
+{
+    ob_start();
+    afficher('erreur', ['code' => $code, 'message' => $message], 'Erreur ' . $code);
+    $page = ob_get_clean();
+
+    Flight::halt($code, $page);
+    exit;
 }
 
 // Échappe un texte avant affichage dans une page HTML

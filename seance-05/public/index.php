@@ -9,7 +9,7 @@ Flight::set('flight.case_sensitive', true);
 // Un champ _method ou un en-tête ne peut pas changer la méthode de la requête
 Flight::set('flight.allow_method_override', false);
 
-// Exécutée à la fin de chaque requête, même après le exit de erreur() ou de rediriger()
+// Exécutée à la fin de chaque requête, même après le exit de erreur()
 register_shutdown_function(fn () => journaliser_acces(Flight::request()->method, chemin_courant()));
 
 require RACINE . '/config/routes.php';

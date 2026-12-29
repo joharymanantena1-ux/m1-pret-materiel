@@ -40,7 +40,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 | | Mise en place | Sources de la séance 4 copiées dans `seance-05/`, Flight 3.19.6 installé avec Composer, `vendor/` ajouté au `.gitignore` et codes HTTP de référence relevés sur la séance 4. | Aucune | — |
 | | 1 | Section `autoload` ajoutée dans `composer.json`, chargeur régénéré, `app/autoload.php` supprimé et son inclusion remplacée dans `index.php`, `init.php` et `tests/modeles.php`. | `composer validate` signale l'absence de description et de licence. | Vérification refaite avec `--no-check-publish`, car le projet n'est pas publié sur Packagist : le fichier est valide, avec un avertissement sur la licence. |
 | | 2 | Écriture du point d'entrée et des sept routes avec Flight, puis lecture du paramètre `q` avec l'objet de requête. | Les contrôleurs héritent encore de la classe `Controller`, supprimée seulement en partie 3. | État intermédiaire : `Controller` crée lui-même sa requête, et les pages 404 et 405 passent encore par sa méthode `erreur()`. |
-| | 3 | | | |
+| | 3 | Contrôleurs réécrits sans héritage, fonctions `afficher()` et `erreur()` ajoutées, pages 404 et 405 gérées avec `Flight::map`, puis `Router`, `Request` et `Controller` supprimés. | Les fonctions `notFound` et `methodNotFound` s'exécutent sans tampon de sortie : une page affichée directement partirait avec le code 200. | `erreur()` capture la page, puis l'envoie avec son code par `Flight::halt()`. |
 | | 4 | | | |
 | | 5 | | | |
 | | 6 | | | |
@@ -69,14 +69,20 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 | Test | Résultat observé | Conforme à l'attendu ? |
 |---|---|---|
-| `GET /` | | |
-| `GET /equipements/2` | | |
-| `GET /equipements/abc` | | |
-| `GET /equipements/999` | | |
-| `POST /prets/nouveau` avec des données invalides | | |
-| `POST /prets/nouveau` avec des données valides (code de redirection) | | |
-| `GET /prets/3/retour` (route déclarée en POST seulement) | | |
-| `php tests/modeles.php` | | |
+| `GET /` | 200, tableau de bord affiché | Oui |
+| `GET /equipements/2` | 200, fiche de l'ordinateur portable `PC-014` | Oui |
+| `GET /equipements/abc` | 404, « Page introuvable. » dans la mise en page | Oui |
+| `GET /equipements/999` | 404, « Équipement introuvable. » dans la mise en page | Oui |
+| `POST /prets/nouveau` avec des données invalides | 200, formulaire réaffiché avec la saisie et les messages d'erreur | Oui |
+| `POST /prets/nouveau` avec des données valides (code de redirection) | 303 vers `/equipements/1`, et le prêt est enregistré | Oui, avec 303 au lieu de 302 en séance 4 |
+| `GET /prets/3/retour` (route déclarée en POST seulement) | 405, avec l'en-tête `Allow: POST, OPTIONS` | Oui |
+| `php tests/modeles.php` | 22 vérifications, 0 échec(s) | Oui |
+
+Limites relevées en partie 3, gardées telles quelles :
+
+- **Erreurs 500** : Flight affiche une page nue et n'écrit rien dans un journal.
+- **En-tête `Allow`** : `PUT /prets/nouveau` annonce seulement `POST, OPTIONS`, alors que GET est aussi accepté.
+- **Double barre** : `GET //equipements` répond 404, alors que la séance 4 affichait l'accueil.
 
 ---
 
@@ -112,6 +118,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Vérification effectuée (documentation, test, relecture du code)** : 60 requêtes comparées à la séance 4 : seuls les codes de `HEAD /` (200) et de `OPTIONS /equipements` (204) changent.
 - **Apprentissage (une phrase, avec vos mots)** : La contrainte [0-9]+ fait refuser une adresse comme /equipements/abc par Flight avant même d'appeler mon contrôleur.
 
+### Échange n° 3
+
+- **Partie / niveau** : Partie 3 / niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : Migre les contrôleurs un par un vers Flight, en testant les routes après chacun. (résumé)
+- **Réponse retenue (résumé)** : Des contrôleurs sans héritage, et les fonctions d'aide `afficher()`, `erreur()` et `texte()` dans `app/helpers.php`.
+- **Réponse rejetée ou modifiée, avec la raison** : Forcer le code 302 pour les redirections a été écarté, car l'énoncé demande d'observer celui de Flight.
+- **Vérification effectuée (documentation, test, relecture du code)** : 59 requêtes comparées à la séance 4 : les pages et la base sont identiques, sauf pour les requêtes HEAD et OPTIONS et le code des redirections.
+- **Apprentissage (une phrase, avec vos mots)** :
+
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
 ---
@@ -123,6 +139,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
 | `Array to string conversion` dans `app/Controllers/EquipementController.php`, ligne 15 (page 500 pour `GET /equipements?q[]=a`) | Avec `?q[]=a`, `q` est un tableau que la ligne de l'énoncé convertit en texte : PHP émet un avertissement et Flight le transforme en exception. | Fonction `texte()` dans `app/helpers.php`, qui renvoie une valeur vide si `q` n'est pas un texte. | Vérifier le type d'une valeur reçue dans l'adresse avant de la convertir. |
+| `App\Controllers\EquipementController::detail(): Argument #1 ($id) must be of type int, string given, called in /Users/johary-manantena/Dev/Personnel/Master ITU/Master1/S07/TP Web/seance-05/vendor/flightphp/core/flight/core/Dispatcher.php on line 344` | Erreur provoquée volontairement : | Méthode `detail(string $id)` remise, avec la conversion `(int) $id` dans le contrôleur. | |
 
 ---
 

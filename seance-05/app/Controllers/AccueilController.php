@@ -1,18 +1,17 @@
 <?php
 namespace App\Controllers;
 
-use App\Core\Controller;
 use App\Models\Equipement;
 use App\Models\Pret;
 
-class AccueilController extends Controller
+class AccueilController
 {
     public function index(): void
     {
         $decompte = Equipement::decompte();
         $pretsEnCours = Pret::enCours();
 
-        $this->vue('accueil', [
+        afficher('accueil', [
             'aujourdhui'   => aujourdhui(),
             'stats'        => [
                 'total'       => array_sum($decompte),
