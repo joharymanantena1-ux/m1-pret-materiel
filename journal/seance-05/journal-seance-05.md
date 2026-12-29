@@ -195,7 +195,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 - **Défi choisi** (A, B, C ou D) : C, page d'erreur générale.
 - **Démarche suivie** : `Flight::map('error')` remplace la page d'erreur de Flight par notre fonction `erreur()`, avec le code 500. La fonction `journaliser_erreur()` écrit la date, l'adresse, le message, le fichier et la ligne dans `data/erreurs.log`, ignoré par git. `display_errors` est désactivé dans `public/index.php`, pour que les erreurs non attrapées par Flight ne s'affichent pas dans la page.
-- **Résultat** (captures dans `journal/seance-05/captures/`) : Une exception provoquée sur une copie de l'application donne une page 500 sans détail technique, comme le montre `defi-1280.png`. Les pages 404, 405, 409 et 500 partagent ensuite une même carte centrée, avec un titre, une explication et deux boutons.
+- **Résultat** (captures dans `journal/seance-05/captures/`) : Une exception provoquée sur une copie de l'application donne une page 500 sans détail technique, comme le montre `defi-1280.png`. Les pages 404, 405, 409 et 500 partagent ensuite une même présentation simple, avec un titre, une phrase et un bouton.
 - **Limites constatées** : Une erreur dans `config/routes.php` ou dans `layout.php` donne un code 500, mais pas la page d'erreur mise en forme. L'API renvoie la page 500 en HTML, pas en JSON. Le fichier `data/erreurs.log` grossit sans limite.
 
 ---
