@@ -264,4 +264,4 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 - [x] Journal placé dans `journal/seance-05/` du dépôt public
 - [x] Captures dans `journal/seance-05/captures/`
 - [x] Sources placées dans `seance-05/`, commits poussés
-- [ ] Tag `seance-05` créé et poussé
+- [x] Tag `seance-05` créé et poussé
