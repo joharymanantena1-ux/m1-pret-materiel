@@ -1,0 +1,12 @@
+{
+    "name": "etu/pret-materiel",
+    "authors": [
+        {
+            "name": "ANDRIANJAFINORO Johary Manantena",
+            "email": "joharymanantena1@gmail.com"
+        }
+    ],
+    "require": {
+        "flightphp/core": "^3.19"
+    }
+}
