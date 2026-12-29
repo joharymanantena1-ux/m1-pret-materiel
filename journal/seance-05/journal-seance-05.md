@@ -41,7 +41,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 | | 1 | Section `autoload` ajoutée dans `composer.json`, chargeur régénéré, `app/autoload.php` supprimé et son inclusion remplacée dans `index.php`, `init.php` et `tests/modeles.php`. | `composer validate` signale l'absence de description et de licence. | Vérification refaite avec `--no-check-publish`, car le projet n'est pas publié sur Packagist : le fichier est valide, avec un avertissement sur la licence. |
 | | 2 | Écriture du point d'entrée et des sept routes avec Flight, puis lecture du paramètre `q` avec l'objet de requête. | Les contrôleurs héritent encore de la classe `Controller`, supprimée seulement en partie 3. | État intermédiaire : `Controller` crée lui-même sa requête, et les pages 404 et 405 passent encore par sa méthode `erreur()`. |
 | | 3 | Contrôleurs réécrits sans héritage, fonctions `afficher()` et `erreur()` ajoutées, pages 404 et 405 gérées avec `Flight::map`, puis `Router`, `Request` et `Controller` supprimés. | Les fonctions `notFound` et `methodNotFound` s'exécutent sans tampon de sortie : une page affichée directement partirait avec le code 200. | `erreur()` capture la page, puis l'envoie avec son code par `Flight::halt()`. |
-| | 4 | | | |
+| | 4 | Tableau de comparaison rempli à partir des fichiers des séances 4 et 5. | Une partie du code supprimé a été réécrite dans `app/helpers.php`. | Les lignes de nos fonctions d'aide sont indiquées dans la colonne de la séance 5. |
 | | 5 | | | |
 | | 6 | | | |
 
@@ -56,6 +56,21 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 > Réponse :
 
 **Partie 4 : quelle conclusion tirez-vous du tableau de comparaison : fonctions prises en charge par le micro-framework, et éléments restant à votre charge ?**
+
+| Fonction | Séance 4 (code écrit par vous) | Séance 5 (Flight) | Lignes de code supprimées (estimation) |
+|---|---|---|---|
+| Lecture de la méthode et du chemin | `Request::methode()` et `Request::chemin()` | `Flight::request()->method` et `Flight::request()->url` | 9 |
+| Correspondance des routes | Boucle avec `preg_match()` dans `Router::repartir()` | `Flight::route()` et `Flight::start()` | 18 |
+| Paramètres d'URL | Groupe `(\d+)` du motif, puis `array_shift()` et `intval` dans `Router` | `@id:[0-9]+`, puis `(int) $id` dans le contrôleur | 2 |
+| Lecture de GET et POST | `Request::get()`, `post()` et `texte()` | `Flight::request()->query` et `->data`, avec notre fonction `texte()` (5 lignes) | 14 |
+| Rendu des vues | `Controller::vue()`, avec `extract()` et `ob_start()` | `Flight::render()`, appelé par notre fonction `afficher()` (6 lignes) | 10 |
+| Réponses 404 et 405 | Fin de `Router::repartir()` et `Controller::erreur()` | `Flight::map('notFound')`, `Flight::map('methodNotFound')` et notre fonction `erreur()` (16 lignes en tout) | 12 |
+| Redirection | `Controller::rediriger()`, code 302 | `Flight::redirect()`, code 303 | 5 |
+| Chargement des classes | `app/autoload.php` | `vendor/autoload.php` et section `autoload` de `composer.json` (5 lignes) | 11 |
+| Différence : requêtes HEAD et OPTIONS | Refusées avec le code 405 | Acceptées, avec les codes 200 et 204 | — |
+| Différence : formulaire envoyé en JSON | Lu comme vide, donc refusé par la validation | Lu dans `Flight::request()->data`, donc accepté si les données sont valides | — |
+
+Les lignes du tableau sont comptées sans les lignes vides. Au total, lignes vides comprises, quatre fichiers (125 lignes) ont été supprimés, et `helpers.php`, `routes.php` et `index.php` ont gagné 36 lignes.
 
 > Réponse :
 
@@ -126,6 +141,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue (résumé)** : Des contrôleurs sans héritage, et les fonctions d'aide `afficher()`, `erreur()` et `texte()` dans `app/helpers.php`.
 - **Réponse rejetée ou modifiée, avec la raison** : Forcer le code 302 pour les redirections a été écarté, car l'énoncé demande d'observer celui de Flight.
 - **Vérification effectuée (documentation, test, relecture du code)** : 59 requêtes comparées à la séance 4 : les pages et la base sont identiques, sauf pour les requêtes HEAD et OPTIONS et le code des redirections.
+- **Apprentissage (une phrase, avec vos mots)** :
+
+### Échange n° 4
+
+- **Partie / niveau** : Partie 4 / niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, tableau rempli directement par Claude Code
+- **Prompt envoyé** : Remplis le tableau de comparaison en comptant les lignes supprimées dans les fichiers réels, sans écrire la conclusion. (résumé)
+- **Réponse retenue (résumé)** : Un nombre de lignes par fonction, plus deux lignes pour les différences de comportement de Flight.
+- **Réponse rejetée ou modifiée, avec la raison** : Compter les lignes par fichier a été écarté, car un même fichier contient plusieurs fonctions du tableau.
+- **Vérification effectuée (documentation, test, relecture du code)** : Comptage avec `sed` et `grep` sur les fichiers de la séance 4, et comparaison des deux dossiers avec `git diff --no-index`.
 - **Apprentissage (une phrase, avec vos mots)** :
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
