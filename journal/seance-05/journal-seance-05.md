@@ -38,7 +38,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | | Mise en place | Sources de la séance 4 copiées dans `seance-05/`, Flight 3.19.6 installé avec Composer, `vendor/` ajouté au `.gitignore` et codes HTTP de référence relevés sur la séance 4. | Aucune | — |
-| | 1 | | | |
+| | 1 | Section `autoload` ajoutée dans `composer.json`, chargeur régénéré, `app/autoload.php` supprimé et son inclusion remplacée dans `index.php`, `init.php` et `tests/modeles.php`. | `composer validate` signale l'absence de description et de licence. | Vérification refaite avec `--no-check-publish`, car le projet n'est pas publié sur Packagist : le fichier est valide, avec un avertissement sur la licence. |
 | | 2 | | | |
 | | 3 | | | |
 | | 4 | | | |
@@ -94,13 +94,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Partie / niveau** : Partie 1 / niveau 1
+- **Essai seul avant le prompt (durée, résultat)** : Aucun, code généré directement par Claude Code
+- **Prompt envoyé** : Remplace le chargeur maison par celui de Composer selon l'énoncé, sans changer le comportement. (résumé)
+- **Réponse retenue (résumé)** : L'espace de noms `App\` associé au dossier `app/` dans `composer.json`, et `vendor/autoload.php` inclus dans les trois points d'entrée.
+- **Réponse rejetée ou modifiée, avec la raison** : Ajouter une description et une licence à `composer.json` a été écarté, car l'énoncé ne le demande pas.
+- **Vérification effectuée (documentation, test, relecture du code)** : 22 vérifications réussies avec `php tests/modeles.php`, et 60 requêtes identiques à la séance 4.
+- **Apprentissage (une phrase, avec vos mots)** : Composer trouve le fichier d'une classe à partir de son espace de noms, donc je n'ai plus besoin d'écrire mon propre chargeur.
 
 ### Échange n° 2
 
