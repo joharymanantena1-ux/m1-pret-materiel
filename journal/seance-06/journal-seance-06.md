@@ -39,7 +39,7 @@ Notez le résultat de `docker --version` et de `docker run hello-world`, ou le m
 | | Mise en place | Sources de la séance 5 copiées dans `seance-06/` sans `vendor/`, dépendances installées avec Composer, base créée, 22 vérifications réussies et codes de 67 requêtes HTTP relevés sur la séance 5 comme référence. | Aucune | — |
 | | 1 | Les cinq commandes de l'énoncé exécutées, puis Flight installé et les tests lancés dans des conteneurs, après suppression du dossier `vendor/` local. | Composer affiche l'avertissement `Composer could not detect the root package (etu/pret-materiel) version, defaulting to '1.0.0'.` | Aucune correction, car l'installation suit `composer.lock` et a réussi. |
 | | 2 | `Dockerfile` complété, deux fichiers fournis, `.dockerignore` et `.gitattributes` créés, image construite en 31 s et application ouverte sur le port 8080. | Apache répond autrement que la séance 5 pour trois requêtes sur 67 : 301 pour `/js`, et 400 pour les deux adresses qui commencent par `/../`. | Aucune correction, car `config/`, `data/` et `composer.json` restent inaccessibles par l'adresse. |
-| | 3 | | | |
+| | 3 | `docker-compose.yml` écrit avec le service `web` et le volume `donnees`, `config/config.php` modifié pour lire `DB_FILE` avec `getenv()`, et persistance testée avec un prêt. | Le premier `docker compose up --build` a duré environ 4 min, car Compose a téléchargé son outil de construction et de nouveau les images de base. | Attendre la fin du téléchargement, qui n'a lieu qu'une fois. |
 | | 4 | | | |
 | | 5 | | | |
 | | 6 | | | |
@@ -107,13 +107,19 @@ Les sorties de `docker images` et de `docker ps -a` montrent seulement les ligne
 
 | Test | Résultat observé | Conforme à l'attendu ? |
 |---|---|---|
-| `docker compose up --build` : application accessible sur `http://localhost:8080` | | |
-| Logs du premier démarrage : création de la base | | |
-| Logs d'un second démarrage : pas de recréation | | |
-| Prêt créé, puis `docker compose down` et `docker compose up` : prêt présent ? | | |
-| `docker compose down -v` puis `docker compose up` : état de la base | | |
-| Application lancée sans Docker (`php -S localhost:8000 -t public`) | | |
-| `php tests/modeles.php` sur la machine hôte | | |
+| `docker compose up --build` : application accessible sur `http://localhost:8080` | Tableau de bord affiché avec le code 200 (capture `captures/accueil-8080-1280.png`). | Oui |
+| Logs du premier démarrage : création de la base | `Première exécution : création de la base`, puis `Base créée : 4 équipements` (capture `captures/premier-demarrage.png`). | Oui |
+| Logs d'un second démarrage : pas de recréation | Aucun message de création, Apache démarre directement (capture `captures/second-demarrage.png`). | Oui |
+| Prêt créé, puis `docker compose down` et `docker compose up` : prêt présent ? | Le prêt de Miora sur `VP-001` est toujours présent (capture `captures/volume-pret-present.png`). | Oui |
+| `docker compose down -v` puis `docker compose up` : état de la base | Base recréée avec les 4 équipements et les 3 prêts de départ, et le prêt de Miora a disparu. | Oui |
+| Application lancée sans Docker (`php -S localhost:8000 -t public`) | Les 67 requêtes donnent les mêmes codes que la séance 5. | Oui |
+| `php tests/modeles.php` sur la machine hôte | 22 vérifications, 0 échec(s), avec PHP 8.5.7. | Oui |
+
+Autres vérifications et limites relevées :
+
+- **Base protégée au démarrage** : `init.php`, lancé à la main sur une base existante, a effacé le prêt ajouté ; le test de `entrypoint.sh` évite de le relancer à chaque démarrage.
+- **`DB_FILE` lue par Apache** : avec `DB_FILE=/var/www/html/data/autre.sqlite`, l'application a créé et utilisé `autre.sqlite`.
+- **Page 404 brute** : Apache affiche sa propre page pour `/absent.php`, alors que la séance 5 avec `php -S` (PHP 8.5.7) affichait celle de l'application ; pour `/css/absent.css`, c'est l'inverse. Le code reste 404 : seul l'aspect de la page change.
 
 ---
 
@@ -193,12 +199,34 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 3
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
+- **Partie / niveau** : Partie 3 / niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : Pas d'essai seul ; premier essai fait avec l'IA (5 min) : `docker compose up --build` a démarré l'application, après environ 4 min de téléchargement et de construction.
 - **Prompt envoyé** :
+
+  ```text
+  P3. COMPOSE ET CONFIGURATION
+  - docker-compose.yml : service web (build ., image pret-materiel, "8080:80", DB_FILE=/var/www/html/data/pret.sqlite, volume donnees sur /var/www/html/data), volume donnees déclaré.
+  - config/config.php : garder « if (!defined('DB_FILE')) », puis getenv('DB_FILE') avec le chemin de la séance 05 par défaut. Les tests continuent de définir DB_FILE avant la configuration.
+  - Vérifier les 4 exigences : aucun chemin de ma machine, php -S, tests sur l'hôte, création de la base dans les logs au premier démarrage seulement.
+  - init.php supprime les tables avant de les recréer : montrer que le test de entrypoint.sh évite de perdre les données.
+  - Créer un prêt, down, up : vérifier qu'il est présent. Remplir la section 3.
+  [...]
+  ```
+
 - **Réponse retenue** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
+
+  ```text
+  - `docker-compose.yml` décrit le service `web`, son port, la variable `DB_FILE` et le volume `donnees`.
+  - `config/config.php` lit `DB_FILE` dans l'environnement ; si elle est absente ou vide, il garde le chemin de la séance 5.
+  - `docker compose up --build` suffit : la base est créée au premier démarrage, pas au second.
+  - Le prêt créé avec le formulaire est toujours là après `docker compose down` puis `up`.
+  - `init.php` lancé à la main efface ce prêt : le test de `entrypoint.sh` protège donc la base.
+  - Sans Docker, les 67 requêtes donnent les mêmes codes que la séance 5.
+  - Les 22 vérifications passent sur ma machine, et aucun chemin local n'est dans les fichiers.
+  ```
+
+- **Réponse rejetée ou modifiée, avec la raison** : Ajouter un réglage pour accélérer cette première construction a été écarté, car l'énoncé demande que `docker compose up --build` suffise.
+- **Vérification effectuée (documentation, test, relecture du code)** : Prêt créé avec le vrai formulaire, puis relu dans la base après chaque redémarrage, et logs comparés entre les deux démarrages.
 - **Apprentissage (une phrase, avec vos mots)** :
 
 ### Échange n° 4

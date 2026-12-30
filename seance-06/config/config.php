@@ -2,7 +2,8 @@
 define('RACINE', dirname(__DIR__));
 // Les tests définissent DB_FILE avant d'inclure ce fichier, pour ne pas toucher à la vraie base
 if (!defined('DB_FILE')) {
-    define('DB_FILE', RACINE . '/data/pret.sqlite');
+    // Variable d'environnement absente ou vide : chemin par défaut
+    define('DB_FILE', getenv('DB_FILE') ?: RACINE . '/data/pret.sqlite');
 }
 define('FICHIER_ACCES', RACINE . '/data/acces.log');
 define('FICHIER_ERREURS', RACINE . '/data/erreurs.log');
