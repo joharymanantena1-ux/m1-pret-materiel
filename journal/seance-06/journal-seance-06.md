@@ -38,7 +38,7 @@ Notez le résultat de `docker --version` et de `docker run hello-world`, ou le m
 |---|---|---|---|---|
 | | Mise en place | Sources de la séance 5 copiées dans `seance-06/` sans `vendor/`, dépendances installées avec Composer, base créée, 22 vérifications réussies et codes de 67 requêtes HTTP relevés sur la séance 5 comme référence. | Aucune | — |
 | | 1 | Les cinq commandes de l'énoncé exécutées, puis Flight installé et les tests lancés dans des conteneurs, après suppression du dossier `vendor/` local. | Composer affiche l'avertissement `Composer could not detect the root package (etu/pret-materiel) version, defaulting to '1.0.0'.` | Aucune correction, car l'installation suit `composer.lock` et a réussi. |
-| | 2 | | | |
+| | 2 | `Dockerfile` complété, deux fichiers fournis, `.dockerignore` et `.gitattributes` créés, image construite en 31 s et application ouverte sur le port 8080. | Apache répond autrement que la séance 5 pour trois requêtes sur 67 : 301 pour `/js`, et 400 pour les deux adresses qui commencent par `/../`. | Aucune correction, car `config/`, `data/` et `composer.json` restent inaccessibles par l'adresse. |
 | | 3 | | | |
 | | 4 | | | |
 | | 5 | | | |
@@ -63,6 +63,29 @@ Les sorties de `docker images` et de `docker ps -a` montrent seulement les ligne
 > Réponse :
 
 **Partie 2 : pourquoi copier `composer.json` et `composer.lock` avant le reste du code ? Que se passe-t-il à la deuxième construction sans modification ? Pourquoi Apache sert-il `public/` et pas la racine du projet ?**
+
+**`docker/apache.conf`**
+
+| Ligne | Explication |
+|---|---|
+| `<Directory /var/www/html/public>` | Les règles qui suivent s'appliquent au dossier `public/` et à ses sous-dossiers. |
+| `AllowOverride None` | Apache ignore les fichiers `.htaccess`. |
+| `Require all granted` | Tout le monde peut accéder aux fichiers de ce dossier. |
+| `FallbackResource /index.php` | Une adresse qui ne correspond à aucun fichier est envoyée à `index.php`, donc à Flight. |
+| `</Directory>` | Fin des règles de ce dossier. |
+
+**`docker/entrypoint.sh`**
+
+| Ligne | Explication |
+|---|---|
+| `#!/bin/sh` | Le script est exécuté par le programme `sh`. |
+| `set -e` | Le script s'arrête à la première commande qui échoue. |
+| `cd /var/www/html` | Le script se place dans le dossier de l'application. |
+| `if [ ! -f "${DB_FILE:-data/pret.sqlite}" ]; then` | Teste si le fichier de la base n'existe pas ; le chemin vient de `DB_FILE`, ou de `data/pret.sqlite` si la variable est vide ou absente. |
+| `echo "Première exécution : création de la base"` | Affiche un message qui annonce la création de la base. |
+| `runuser -u www-data -- php init.php` | Crée la base avec le compte `www-data`, celui d'Apache, pour qu'Apache puisse y écrire. |
+| `fi` | Fin du test. |
+| `exec "$@"` | Remplace le script par la commande de `CMD` (`apache2-foreground`), qui devient le processus principal du conteneur. |
 
 > Réponse :
 
@@ -136,6 +159,79 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Apprentissage (une phrase, avec vos mots)** :
 
 ### Échange n° 2
+
+- **Partie / niveau** : Partie 2 / niveau 1
+- **Essai seul avant le prompt (durée, résultat)** : Pas d'essai seul ; premier essai fait avec l'IA (moins de 2 min) : l'image s'est construite du premier coup et l'application a répondu sur le port 8080.
+- **Prompt envoyé** :
+
+  ```text
+  P2. DOCKERFILE
+  - Trous : php, public, application, install, 80, entrypoint.sh. Créer les 2 fichiers fournis sans les modifier.
+  - .dockerignore : les exclusions de l'énoncé, plus data/*.log. Ne pas exclure docker/ ni data/.gitkeep.
+  - docker build -t pret-materiel . puis docker run --rm -p 8080:80 pret-materiel.
+  - Vérifier dans l'image : pas de base, pas de .log, pas de .git ; vendor/ installé par Composer sans dépendances de développement.
+  - Comparer les codes HTTP avec la référence. Écarts attendus avec Apache : /js (301) et /../data/pret.sqlite (400). Vérifier que config/, data/ et composer.json ne sont pas accessibles par l'adresse.
+  [...]
+  ```
+
+- **Réponse retenue** :
+
+  ```text
+  - Les six trous sont remplis et les deux fichiers fournis sont identiques à l'énoncé.
+  - L'image se construit en 31 s et pèse 775 Mo.
+  - Au démarrage, `entrypoint.sh` crée la base, puis lance Apache.
+  - L'image ne contient ni base, ni journal `.log`, ni dossier `.git`.
+  - Composer a installé Flight 3.19.6 dans l'image, sans dépendances de développement.
+  - `.dockerignore` exclut aussi `data/*.log`, et `.gitattributes` garde des fins de ligne correctes pour `entrypoint.sh`.
+  - 64 requêtes sur 67 donnent le même code que la séance 5.
+  - `config/`, `data/` et `composer.json` répondent 404 : ils ne sont pas accessibles par l'adresse.
+  ```
+
+- **Réponse rejetée ou modifiée, avec la raison** : Ajouter `ServerName` dans `apache.conf` pour supprimer l'avertissement `AH00558` d'Apache a été écarté, car les fichiers fournis ne doivent pas être modifiés.
+- **Vérification effectuée (documentation, test, relecture du code)** : 67 requêtes comparées à la séance 5, et contenu de l'image listé avec `find` et `composer show`.
+- **Apprentissage (une phrase, avec vos mots)** :
+
+### Échange n° 3
+
+- **Partie / niveau** :
+- **Essai seul avant le prompt (durée, résultat)** :
+- **Prompt envoyé** :
+- **Réponse retenue** :
+- **Réponse rejetée ou modifiée, avec la raison** :
+- **Vérification effectuée (documentation, test, relecture du code)** :
+- **Apprentissage (une phrase, avec vos mots)** :
+
+### Échange n° 4
+
+- **Partie / niveau** :
+- **Essai seul avant le prompt (durée, résultat)** :
+- **Prompt envoyé** :
+- **Réponse retenue** :
+- **Réponse rejetée ou modifiée, avec la raison** :
+- **Vérification effectuée (documentation, test, relecture du code)** :
+- **Apprentissage (une phrase, avec vos mots)** :
+
+### Échange n° 5
+
+- **Partie / niveau** :
+- **Essai seul avant le prompt (durée, résultat)** :
+- **Prompt envoyé** :
+- **Réponse retenue** :
+- **Réponse rejetée ou modifiée, avec la raison** :
+- **Vérification effectuée (documentation, test, relecture du code)** :
+- **Apprentissage (une phrase, avec vos mots)** :
+
+### Échange n° 6
+
+- **Partie / niveau** :
+- **Essai seul avant le prompt (durée, résultat)** :
+- **Prompt envoyé** :
+- **Réponse retenue** :
+- **Réponse rejetée ou modifiée, avec la raison** :
+- **Vérification effectuée (documentation, test, relecture du code)** :
+- **Apprentissage (une phrase, avec vos mots)** :
+
+### Échange n° 7
 
 - **Partie / niveau** :
 - **Essai seul avant le prompt (durée, résultat)** :
