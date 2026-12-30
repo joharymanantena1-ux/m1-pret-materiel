@@ -37,7 +37,7 @@ Notez le résultat de `docker --version` et de `docker run hello-world`, ou le m
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | | Mise en place | Sources de la séance 5 copiées dans `seance-06/` sans `vendor/`, dépendances installées avec Composer, base créée, 22 vérifications réussies et codes de 67 requêtes HTTP relevés sur la séance 5 comme référence. | Aucune | — |
-| | 1 | | | |
+| | 1 | Les cinq commandes de l'énoncé exécutées, puis Flight installé et les tests lancés dans des conteneurs, après suppression du dossier `vendor/` local. | Composer affiche l'avertissement `Composer could not detect the root package (etu/pret-materiel) version, defaulting to '1.0.0'.` | Aucune correction, car l'installation suit `composer.lock` et a réussi. |
 | | 2 | | | |
 | | 3 | | | |
 | | 4 | | | |
@@ -47,6 +47,18 @@ Notez le résultat de `docker --version` et de `docker run hello-world`, ou le m
 ### Questions posées par le TP
 
 **Partie 1 : que signifie l'option `--rm` ? Que fait l'option `-v` ? Pourquoi la version de PHP du conteneur peut-elle différer de celle de votre machine sans que cela pose problème ?**
+
+| Commande | Sortie utile | Interprétation |
+|---|---|---|
+| `docker run --rm hello-world` | `Hello from Docker!` | Docker a créé un conteneur à partir de l'image `hello-world`, et le conteneur a affiché son message. |
+| `docker run --rm php:8.3-cli php -v` | `PHP 8.3.38 (cli) (built: Dec 19 2026 02:27:54) (NTS)` | L'image `php:8.3-cli` contient PHP 8.3.38. |
+| `docker run --rm php:8.3-cli php -m` | `PDO`, `pdo_sqlite` | `PDO` et `pdo_sqlite` sont présents, donc SQLite est utilisable sans ajout. |
+| `docker images` | `composer:2` : 319MB ; `hello-world:latest` : 25.9kB ; `php:8.3-apache` : 720MB ; `php:8.3-cli` : 750MB | Les quatre images du TP étaient sur la machine, avec leur taille lue dans la colonne `DISK USAGE`. |
+| `docker ps -a` | `c4e147aae210`, `hello-world`, `Exited (0) 7 minutes ago` ; `6e3c37a0314c`, `hello-world`, `Exited (0) 22 hours ago` | Pour ce TP, il restait deux conteneurs `hello-world` arrêtés, lancés sans l'option `--rm`. |
+| `docker run --rm -v "$(pwd)":/app -w /app composer:2 install` | `Installing flightphp/core (v3.19.6): Extracting archive` | Composer a installé Flight 3.19.6 depuis un conteneur, à partir de `composer.lock`. |
+| `docker run --rm -v "$(pwd)":/app -w /app php:8.3-cli php tests/modeles.php` | `22 vérifications, 0 échec(s)` | Les 22 vérifications ont réussi dans le conteneur. |
+
+Les sorties de `docker images` et de `docker ps -a` montrent seulement les lignes de ce TP.
 
 > Réponse :
 
@@ -97,12 +109,30 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
+- **Partie / niveau** : Partie 1 / niveau 1
+- **Essai seul avant le prompt (durée, résultat)** : Pas d'essai seul ; premier essai fait avec l'IA (moins de 1 min) : les sept commandes ont réussi du premier coup.
 - **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
+
+  ```text
+  P1. PREMIERS CONTENEURS
+  - Exécuter les 5 commandes, puis composer install et les tests dans des conteneurs, avec "$(pwd)" entre guillemets (le chemin contient des espaces).
+  - Journal : ajouter sous la question de la partie 1 un tableau « Commande | Sortie utile | Interprétation » (absent du modèle).
+  - Commit « Exécuter les tests dans un conteneur ».
+  ```
+
+- **Réponse retenue** :
+
+  ```text
+  - Les cinq commandes de l'énoncé et les deux commandes de test ont réussi du premier coup.
+  - `docker run` crée un conteneur à partir d'une image et y exécute une commande.
+  - `php -m` montre que `PDO` et `pdo_sqlite` sont déjà dans l'image : la base SQLite fonctionne sans rien ajouter.
+  - L'image `composer:2` a installé Flight 3.19.6 dans `seance-06/vendor/`, à partir de `composer.lock`.
+  - L'image `php:8.3-cli` a exécuté les tests : 22 vérifications, 0 échec.
+  - `"$(pwd)"` est entre guillemets, car le chemin du dossier contient des espaces.
+  ```
+
+- **Réponse rejetée ou modifiée, avec la raison** : L'IA avait annoncé 24 fichiers copiés pour la mise en place ; une seconde vérification en a compté 25 sur GitHub, et la copie était bien complète.
+- **Vérification effectuée (documentation, test, relecture du code)** : 22 vérifications réussies dans le conteneur, et présence de Flight dans `vendor/` après l'installation (capture `captures/tests-conteneur.png`).
 - **Apprentissage (une phrase, avec vos mots)** :
 
 ### Échange n° 2
@@ -110,7 +140,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Partie / niveau** :
 - **Essai seul avant le prompt (durée, résultat)** :
 - **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
+- **Réponse retenue** :
 - **Réponse rejetée ou modifiée, avec la raison** :
 - **Vérification effectuée (documentation, test, relecture du code)** :
 - **Apprentissage (une phrase, avec vos mots)** :
