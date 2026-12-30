@@ -41,7 +41,7 @@ Notez le résultat de `docker --version` et de `docker run hello-world`, ou le m
 | | 2 | `Dockerfile` complété, deux fichiers fournis, `.dockerignore` et `.gitattributes` créés, image construite en 31 s et application ouverte sur le port 8080. | Apache répond autrement que la séance 5 pour trois requêtes sur 67 : 301 pour `/js`, et 400 pour les deux adresses qui commencent par `/../`. | Aucune correction, car `config/`, `data/` et `composer.json` restent inaccessibles par l'adresse. |
 | | 3 | `docker-compose.yml` écrit avec le service `web` et le volume `donnees`, `config/config.php` modifié pour lire `DB_FILE` avec `getenv()`, et persistance testée avec un prêt. | Le premier `docker compose up --build` a duré environ 4 min, car Compose a téléchargé son outil de construction et de nouveau les images de base. | Attendre la fin du téléchargement, qui n'a lieu qu'une fois. |
 | | 4 | Trois cas testés avec un prêt créé par le formulaire : avec le volume, après `docker compose down -v`, puis sans volume. | Le chemin affiché par `docker volume inspect` n'existe pas dans le Finder. | Contenu de la base lu depuis le conteneur, avec `docker compose exec`. |
-| | 5 | | | |
+| | 5 | Image reconstruite sans modification, après une ligne ajoutée dans `app/Views/accueil.php`, puis après une description ajoutée dans `composer.json`. | `docker images` affiche 775 Mo, alors que la somme des couches de `docker history` donne environ 579 Mo. | L'écart correspond à la taille compressée de l'image (196 Mo, colonne `CONTENT SIZE`), que Docker garde aussi sur le disque. |
 | | 6 | | | |
 
 ### Questions posées par le TP
@@ -139,9 +139,11 @@ Autres vérifications et limites relevées :
   - Avec volume : après `docker compose down` puis `up -d`, le prêt de Miora est présent et les logs ne montrent aucune création.
   - Avec `down -v` : le volume est supprimé, le prêt a disparu et les logs affichent `Première exécution : création de la base`.
   - Sans volume : après un simple `docker compose down` puis `up -d`, le prêt a disparu et la base est recréée.
-- **Expérience B : durée de la 2e construction sans modification** :
+- **Expérience B : durée de la 2e construction sans modification** : 3,51 s, et les 12 étapes qui suivent `FROM` sont reprises du cache (capture `captures/cache-construction.png`) ; deux répétitions ont donné 6,04 s et 4,69 s.
 - **Expérience B : couches recalculées après modification d'une vue, puis de `composer.json`** :
-- **Expérience B : taille de l'image et couche la plus lourde** :
+  - Après la vue : 4 couches (étapes 10 à 13 : `COPY . .`, `RUN composer dump-autoload`, `COPY docker/entrypoint.sh`, `RUN chmod`), en 5,24 s.
+  - Après `composer.json` : 6 couches (étapes 8 à 13, donc aussi `COPY composer.json composer.lock` et `RUN composer install`), en 11,56 s.
+- **Expérience B : taille de l'image et couche la plus lourde** : 775 Mo ; la couche la plus lourde fait 365 Mo et vient de l'image de base `php:8.3-apache`, qui y installe des outils de compilation avec `apt-get`.
 
 ---
 
@@ -270,12 +272,31 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 5
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
+- **Partie / niveau** : Partie 5 / niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : Pas d'essai seul ; premier essai fait avec l'IA (moins de 1 min) : la 2e construction a duré 3,51 s et a tout repris du cache.
 - **Prompt envoyé** :
+
+  ```text
+  P5. EXPÉRIENCE B
+  - Mesurer la 2e construction, puis les couches recalculées après une vue et après composer.json. Annuler chaque modification : git diff vide.
+  - docker history et docker images : taille et couche la plus lourde. Noter les valeurs mesurées, jamais une estimation.
+  - Commit « Mesurer le cache de construction ».
+  ```
+
 - **Réponse retenue** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
+
+  ```text
+  - Sans modification, la construction dure 3,51 s et toutes les étapes viennent du cache.
+  - La durée varie d'une fois à l'autre (de 3,51 s à 6,04 s) : le nombre de couches recalculées est plus fiable.
+  - Après une vue modifiée, 4 couches sont recalculées, à partir de `COPY . .` : 5,24 s.
+  - Après `composer.json` modifié, 6 couches sont recalculées, dont `composer install` : 11,56 s.
+  - L'image occupe 775 Mo, et sa couche la plus lourde fait 365 Mo.
+  - Cette couche vient de l'image de base `php:8.3-apache`, pas de notre `Dockerfile`.
+  - Dans notre `Dockerfile`, la couche la plus lourde est l'installation de Git et unzip : 38 Mo.
+  ```
+
+- **Réponse rejetée ou modifiée, avec la raison** : Mesurer avec `docker compose build` a été écarté, car Compose utilise ici un autre cache que `docker build`.
+- **Vérification effectuée (documentation, test, relecture du code)** : État `CACHED` ou `DONE` de chaque étape lu dans la sortie de `docker build --progress=plain`, puis `git diff` vide après chaque essai.
 - **Apprentissage (une phrase, avec vos mots)** :
 
 ### Échange n° 6
