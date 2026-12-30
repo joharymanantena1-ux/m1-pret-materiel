@@ -4,11 +4,11 @@
 |---|---|
 | **Numéro ETU** | ETU 2404 |
 | **Nom et prénom** | ANDRIANJAFINORO Johary Manantena |
-| **Date** |  |
-| **Durée réelle** | |
+| **Date** | 30/12/2026 |
+| **Durée réelle** | 2 h 09 (11:07 → 13:16) |
 | **Dépôt public** | https://github.com/joharymanantena1-ux/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-06/journal-seance-06.md` |
-| **Dernier commit** | |
+| **Dernier commit** | 61f1789 (Construire l'image en deux étapes (défi A)) |
 | **Système et version de Docker** | macOS 26.7.5 (25G450) · Docker Desktop · Docker 29.6.1 · Docker Compose v5.3.0 |
 
 ---
@@ -36,13 +36,13 @@ Notez le résultat de `docker --version` et de `docker run hello-world`, ou le m
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
-| | Mise en place | Sources de la séance 5 copiées dans `seance-06/` sans `vendor/`, dépendances installées avec Composer, base créée, 22 vérifications réussies et codes de 67 requêtes HTTP relevés sur la séance 5 comme référence. | Aucune | — |
-| | 1 | Les cinq commandes de l'énoncé exécutées, puis Flight installé et les tests lancés dans des conteneurs, après suppression du dossier `vendor/` local. | Composer affiche l'avertissement `Composer could not detect the root package (etu/pret-materiel) version, defaulting to '1.0.0'.` | Aucune correction, car l'installation suit `composer.lock` et a réussi. |
-| | 2 | `Dockerfile` complété, deux fichiers fournis, `.dockerignore` et `.gitattributes` créés, image construite en 31 s et application ouverte sur le port 8080. | Apache répond autrement que la séance 5 pour trois requêtes sur 67 : 301 pour `/js`, et 400 pour les deux adresses qui commencent par `/../`. | Aucune correction, car `config/`, `data/` et `composer.json` restent inaccessibles par l'adresse. |
-| | 3 | `docker-compose.yml` écrit avec le service `web` et le volume `donnees`, `config/config.php` modifié pour lire `DB_FILE` avec `getenv()`, et persistance testée avec un prêt. | Le premier `docker compose up --build` a duré environ 4 min, car Compose a téléchargé son outil de construction et de nouveau les images de base. | Attendre la fin du téléchargement, qui n'a lieu qu'une fois. |
-| | 4 | Trois cas testés avec un prêt créé par le formulaire : avec le volume, après `docker compose down -v`, puis sans volume. | Le chemin affiché par `docker volume inspect` n'existe pas dans le Finder. | Contenu de la base lu depuis le conteneur, avec `docker compose exec`. |
-| | 5 | Image reconstruite sans modification, après une ligne ajoutée dans `app/Views/accueil.php`, puis après une description ajoutée dans `composer.json`. | `docker images` affiche 775 Mo, alors que la somme des couches de `docker history` donne environ 579 Mo. | L'écart correspond à la taille compressée de l'image (196 Mo, colonne `CONTENT SIZE`), que Docker garde aussi sur le disque. |
-| | 6 | Défi A : `Dockerfile` réécrit en deux étapes, image reconstruite et vérifications de la section 3 refaites. | La liste des classes de `app/` est créée par Composer, qui n'est plus dans l'image finale. | Le dossier `app/` est aussi copié dans la première étape, avant `composer dump-autoload`. |
+| 11:13 | Mise en place | Sources de la séance 5 copiées dans `seance-06/` sans `vendor/`, dépendances installées avec Composer, base créée, 22 vérifications réussies et codes de 67 requêtes HTTP relevés sur la séance 5 comme référence. | Aucune | — |
+| 11:19 | 1 | Les cinq commandes de l'énoncé exécutées, puis Flight installé et les tests lancés dans des conteneurs, après suppression du dossier `vendor/` local. | Composer affiche l'avertissement `Composer could not detect the root package (etu/pret-materiel) version, defaulting to '1.0.0'.` | Aucune correction, car l'installation suit `composer.lock` et a réussi. |
+| 11:32 | 2 | `Dockerfile` complété, deux fichiers fournis, `.dockerignore` et `.gitattributes` créés, image construite en 31 s et application ouverte sur le port 8080. | Apache répond autrement que la séance 5 pour trois requêtes sur 67 : 301 pour `/js`, et 400 pour les deux adresses qui commencent par `/../`. | Aucune correction, car `config/`, `data/` et `composer.json` restent inaccessibles par l'adresse. |
+| 11:59 | 3 | `docker-compose.yml` écrit avec le service `web` et le volume `donnees`, `config/config.php` modifié pour lire `DB_FILE` avec `getenv()`, et persistance testée avec un prêt. | Le premier `docker compose up --build` a duré environ 4 min, car Compose a téléchargé son outil de construction et de nouveau les images de base. | Attendre la fin du téléchargement, qui n'a lieu qu'une fois. |
+| 12:12 | 4 | Trois cas testés avec un prêt créé par le formulaire : avec le volume, après `docker compose down -v`, puis sans volume. | Le chemin affiché par `docker volume inspect` n'existe pas dans le Finder. | Contenu de la base lu depuis le conteneur, avec `docker compose exec`. |
+| 12:37 | 5 | Image reconstruite sans modification, après une ligne ajoutée dans `app/Views/accueil.php`, puis après une description ajoutée dans `composer.json`. | `docker images` affiche 775 Mo, alors que la somme des couches de `docker history` donne environ 579 Mo. | L'écart correspond à la taille compressée de l'image (196 Mo, colonne `CONTENT SIZE`), que Docker garde aussi sur le disque. |
+| 13:16 | 6 | Défi A : `Dockerfile` réécrit en deux étapes, image reconstruite et vérifications de la section 3 refaites. | La liste des classes de `app/` est créée par Composer, qui n'est plus dans l'image finale. | Le dossier `app/` est aussi copié dans la première étape, avant `composer dump-autoload`. |
 
 ### Questions posées par le TP
 
@@ -426,10 +426,10 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 ## 10. Liste de contrôle avant rendu
 
-- [ ] `docker compose up --build` démarre l'application sur `http://localhost:8080`
-- [ ] Données conservées après `docker compose down`, supprimées par `docker compose down -v`
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-06/` du dépôt public
-- [ ] Captures dans `journal/seance-06/captures/`
-- [ ] Sources placées dans `seance-06/`, commits poussés
+- [x] `docker compose up --build` démarre l'application sur `http://localhost:8080`
+- [x] Données conservées après `docker compose down`, supprimées par `docker compose down -v`
+- [x] Numéro ETU renseigné en tête de journal
+- [x] Journal placé dans `journal/seance-06/` du dépôt public
+- [x] Captures dans `journal/seance-06/captures/`
+- [x] Sources placées dans `seance-06/`, commits poussés
 - [ ] Tag `seance-06` créé et poussé
