@@ -40,7 +40,7 @@ Notez le résultat de `docker --version` et de `docker run hello-world`, ou le m
 | | 1 | Les cinq commandes de l'énoncé exécutées, puis Flight installé et les tests lancés dans des conteneurs, après suppression du dossier `vendor/` local. | Composer affiche l'avertissement `Composer could not detect the root package (etu/pret-materiel) version, defaulting to '1.0.0'.` | Aucune correction, car l'installation suit `composer.lock` et a réussi. |
 | | 2 | `Dockerfile` complété, deux fichiers fournis, `.dockerignore` et `.gitattributes` créés, image construite en 31 s et application ouverte sur le port 8080. | Apache répond autrement que la séance 5 pour trois requêtes sur 67 : 301 pour `/js`, et 400 pour les deux adresses qui commencent par `/../`. | Aucune correction, car `config/`, `data/` et `composer.json` restent inaccessibles par l'adresse. |
 | | 3 | `docker-compose.yml` écrit avec le service `web` et le volume `donnees`, `config/config.php` modifié pour lire `DB_FILE` avec `getenv()`, et persistance testée avec un prêt. | Le premier `docker compose up --build` a duré environ 4 min, car Compose a téléchargé son outil de construction et de nouveau les images de base. | Attendre la fin du téléchargement, qui n'a lieu qu'une fois. |
-| | 4 | | | |
+| | 4 | Trois cas testés avec un prêt créé par le formulaire : avec le volume, après `docker compose down -v`, puis sans volume. | Le chemin affiché par `docker volume inspect` n'existe pas dans le Finder. | Contenu de la base lu depuis le conteneur, avec `docker compose exec`. |
 | | 5 | | | |
 | | 6 | | | |
 
@@ -95,6 +95,16 @@ Les sorties de `docker images` et de `docker ps -a` montrent seulement les ligne
 
 **Partie 4 : où Docker stocke-t-il le volume sur votre machine (`docker volume inspect`) ? Quelles données de votre application méritent-elles un volume ?**
 
+Extrait de la sortie de `docker volume inspect seance-06_donnees` :
+
+```json
+[...]
+"Driver": "local",
+"Mountpoint": "/var/lib/docker/volumes/seance-06_donnees/_data",
+"Name": "seance-06_donnees",
+"Scope": "local"
+```
+
 > Réponse :
 
 **Partie 5 : que se passerait-il à chaque modification de code si `COPY composer...` et `RUN composer install` venaient après `COPY . .` ?**
@@ -126,6 +136,9 @@ Autres vérifications et limites relevées :
 ## 4. Expériences A et B (parties 4 et 5)
 
 - **Expérience A : résultat avec volume, avec `down -v`, sans volume** :
+  - Avec volume : après `docker compose down` puis `up -d`, le prêt de Miora est présent et les logs ne montrent aucune création.
+  - Avec `down -v` : le volume est supprimé, le prêt a disparu et les logs affichent `Première exécution : création de la base`.
+  - Sans volume : après un simple `docker compose down` puis `up -d`, le prêt a disparu et la base est recréée.
 - **Expérience B : durée de la 2e construction sans modification** :
 - **Expérience B : couches recalculées après modification d'une vue, puis de `composer.json`** :
 - **Expérience B : taille de l'image et couche la plus lourde** :
@@ -231,12 +244,28 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 4
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
+- **Partie / niveau** : Partie 4 / niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : Pas d'essai seul ; premier essai fait avec l'IA (9 s) : le cas avec volume a gardé le prêt de Miora.
 - **Prompt envoyé** :
+
+  ```text
+  P4. EXPÉRIENCE A
+  - Les 3 cas de l'énoncé, observations réelles, puis rétablir le volume : git diff vide sur docker-compose.yml.
+  - docker volume inspect. Rappel : sur macOS, ce chemin est dans la machine virtuelle de Docker, pas dans le Finder.
+  - Commit « Décrire l'expérience de persistance des données ».
+  ```
+
 - **Réponse retenue** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
+
+  ```text
+  - Avec le volume, le prêt de Miora est toujours là après `docker compose down` puis `up -d`.
+  - Après `docker compose down -v`, le volume n'existe plus et la base est recréée sans ce prêt.
+  - Sans volume, un simple `docker compose down` suffit à perdre le prêt.
+  - Le volume est rétabli : `git diff` est vide sur `docker-compose.yml`.
+  ```
+
+- **Réponse rejetée ou modifiée, avec la raison** : Commenter seulement les lignes `volumes` du service a été écarté, car l'énoncé demande de commenter les lignes `volumes` du fichier.
+- **Vérification effectuée (documentation, test, relecture du code)** : Prêts relus dans la base et logs filtrés après chaque démarrage, puis `git diff` vide sur `docker-compose.yml`.
 - **Apprentissage (une phrase, avec vos mots)** :
 
 ### Échange n° 5
