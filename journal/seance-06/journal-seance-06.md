@@ -329,7 +329,9 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
-| | | | |
+| `ERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref s5tphtx50uerzc3gajglctknz::mh335n38brxovwrwbn5zc1d9e: "/docker/apach.conf": not found` (`Dockerfile`, ligne 5) | Erreur provoquée volontairement : le COPY demande `docker/apach.conf`, mais le fichier s'appelle `docker/apache.conf`. | Remettre `docker/apache.conf`. | Comparer avec le contenu du dossier docker/ et relancer docker build après chaque changement. |
+| `docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "entrypoints.sh": executable file not found in $PATH` (`Dockerfile`, ligne 27) | Erreur provoquée volontairement : ENTRYPOINT appelle `entrypoints.sh`, mais le script copié s'appelle `entrypoint.sh`, donc l'image se construit mais le conteneur ne démarre pas. | Remettre "entrypoint.sh". | Lancer le conteneur après la construction, car docker build ne détecte pas cette erreur. |
+| `validating …/seance-06/docker-compose.yml: services.web additional properties 'port' not allowed` (`docker-compose.yml`, ligne 5) | Erreur provoquée volontairement : la clé s'appelle `port`, alors que Docker Compose attend `ports`. | Remettre `ports`. | Lancer docker compose config, qui vérifie le fichier. |
 
 ---
 
