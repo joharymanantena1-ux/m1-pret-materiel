@@ -1,0 +1,2 @@
+# Après un clone sous Windows, des fins de ligne CRLF empêchent le script de démarrer
+docker/*.sh text eol=lf
