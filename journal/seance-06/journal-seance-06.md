@@ -42,7 +42,7 @@ Notez le résultat de `docker --version` et de `docker run hello-world`, ou le m
 | | 3 | `docker-compose.yml` écrit avec le service `web` et le volume `donnees`, `config/config.php` modifié pour lire `DB_FILE` avec `getenv()`, et persistance testée avec un prêt. | Le premier `docker compose up --build` a duré environ 4 min, car Compose a téléchargé son outil de construction et de nouveau les images de base. | Attendre la fin du téléchargement, qui n'a lieu qu'une fois. |
 | | 4 | Trois cas testés avec un prêt créé par le formulaire : avec le volume, après `docker compose down -v`, puis sans volume. | Le chemin affiché par `docker volume inspect` n'existe pas dans le Finder. | Contenu de la base lu depuis le conteneur, avec `docker compose exec`. |
 | | 5 | Image reconstruite sans modification, après une ligne ajoutée dans `app/Views/accueil.php`, puis après une description ajoutée dans `composer.json`. | `docker images` affiche 775 Mo, alors que la somme des couches de `docker history` donne environ 579 Mo. | L'écart correspond à la taille compressée de l'image (196 Mo, colonne `CONTENT SIZE`), que Docker garde aussi sur le disque. |
-| | 6 | | | |
+| | 6 | Défi A : `Dockerfile` réécrit en deux étapes, image reconstruite et vérifications de la section 3 refaites. | La liste des classes de `app/` est créée par Composer, qui n'est plus dans l'image finale. | Le dossier `app/` est aussi copié dans la première étape, avant `composer dump-autoload`. |
 
 ### Questions posées par le TP
 
@@ -301,17 +301,36 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 6
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
+- **Partie / niveau** : Partie 6 / niveau 3 (défi A)
+- **Essai seul avant le prompt (durée, résultat)** : Pas d'essai seul ; premier essai fait avec l'IA (2 min) : l'image en deux étapes s'est construite du premier coup, en 24 s.
 - **Prompt envoyé** :
+
+  ```text
+  P6. DÉFI CHOISI (dernier commit de code)
+  - Implémenter, tester, capture defi, section 7 (démarche en 3 phrases, 3 limites maximum), journal IA et mon apprentissage.
+  - Si A : une étape pour les dépendances avec composer:2, une étape finale php:8.3-apache sans Composer ni Git. Comparer la taille avant et après, et prouver l'absence des deux outils. Refaire toutes les vérifications de la section 3.
+  [...]
+  - Commit à l'infinitif avec la mention (défi X).
+  ```
+
 - **Réponse retenue** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+
+  ```text
+  - La première étape installe Flight avec `composer:2` ; l'étape finale copie seulement le dossier `vendor/`.
+  - L'image finale ne contient ni Composer, ni Git, ni unzip.
+  - Elle passe de 775 Mo à 713 Mo, soit 62 Mo de moins.
+  - Les 40 fichiers de `vendor/` sont identiques à ceux d'avant.
+  - Les 67 requêtes donnent les mêmes codes et les mêmes pages qu'avant le défi.
+  - Les vérifications de la section 3 sont toutes conformes.
+  ```
+
+- **Réponse rejetée ou modifiée, avec la raison** : Remplacer l'image de base par une version plus légère a été écarté, car l'énoncé impose `php:8.3-apache`.
+- **Vérification effectuée (documentation, test, relecture du code)** : `command -v` pour les trois outils dans les deux images, empreintes des fichiers de `vendor/` comparées, et section 3 refaite.
+- **Apprentissage (une phrase, avec vos mots)** : Composer sert à préparer l'application, pas à la faire tourner, donc on copie seulement vendor/ dans une image finale plus légère et plus sûre.
 
 ### Échange n° 7
 
-Aide d'IA pour mes réponses : j'ai rédigé les questions du TP avec la documentation officielle, puis une IA les a relues ; j'ai rédigé les apprentissages et les causes des erreurs avec une IA, à partir de mes tests ; j'ai rédigé la section 8 sans aide extérieure et le bilan de la section 9 moi-même.
+Aide d'une IA pour rédiger les réponses (peaufinage des réponses texte) du TP, les apprentissages, les causes des erreurs et le bilan. J'ai relu et validé ces textes, et les niveaux sont les miens.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
@@ -331,10 +350,17 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 ## 7. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
+- **Défi choisi** (A, B, C ou D) : A, construction en deux étapes.
 - **Démarche suivie** :
-- **Résultat** (captures dans `journal/seance-06/captures/`) :
+  - Une première étape, basée sur `composer:2`, installe Flight et crée le chargeur de classes.
+  - L'étape finale, basée sur `php:8.3-apache`, copie le code et le dossier `vendor/` de la première étape.
+  - L'image a été comparée avec l'ancienne, puis toutes les vérifications de la section 3 ont été refaites.
+- **Résultat** (captures dans `journal/seance-06/captures/`) : L'image passe de 775 Mo à 713 Mo, sans Composer, Git ni unzip, et l'application donne les mêmes réponses aux 67 requêtes (capture `captures/defi.png`).
+- **Taille comparée à l'image de base** : les 720 Mo de `php:8.3-apache` comptent environ 7 Mo d'informations jointes au téléchargement ; sans elles, l'image de base fait aussi 713 Mo, et nos couches ajoutent seulement 0,8 Mo (`docker history`).
 - **Limites constatées** :
+  - Composer vérifie les versions avec le PHP 8.5 de son image, et non avec le PHP 8.3 de l'image finale.
+  - Le gain est limité, car la couche la plus lourde (365 Mo) vient de l'image de base.
+  - Les mesures de la section 4 et les numéros de ligne de la section 6 concernent le `Dockerfile` d'avant le défi.
 
 ---
 

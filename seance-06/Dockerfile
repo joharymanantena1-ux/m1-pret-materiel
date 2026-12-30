@@ -1,3 +1,15 @@
+# Étape 1 : installer les dépendances avec Composer
+FROM composer:2 AS dependances
+
+WORKDIR /app
+
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
+
+COPY app/ app/
+RUN composer dump-autoload --optimize
+
+# Étape 2 : image finale, sans Composer ni Git
 FROM php:8.3-apache
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
@@ -5,19 +17,11 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
 COPY docker/apache.conf /etc/apache2/conf-available/application.conf
 RUN a2enconf application
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip \
-    && rm -rf /var/lib/apt/lists/*
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
-
 WORKDIR /var/www/html
 
-COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
-
 COPY . .
-RUN composer dump-autoload --optimize \
-    && mkdir -p data \
+COPY --from=dependances /app/vendor ./vendor
+RUN mkdir -p data \
     && chown -R www-data:www-data data
 
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
