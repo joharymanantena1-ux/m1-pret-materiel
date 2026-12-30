@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    image: pret-materiel
+    ports:
+      - "8080:80"
+    environment:
+      DB_FILE: /var/www/html/data/pret.sqlite
+    volumes:
+      - donnees:/var/www/html/data
+
+volumes:
+  donnees:
