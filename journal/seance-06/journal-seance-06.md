@@ -60,7 +60,7 @@ Notez le résultat de `docker --version` et de `docker run hello-world`, ou le m
 
 Les sorties de `docker images` et de `docker ps -a` montrent seulement les lignes de ce TP.
 
-> Réponse :
+> Réponse : --rm supprime le conteneur dès qu'il s'arrête. -v relie un dossier de ma machine à un dossier du conteneur, donc les fichiers sont partagés entre les deux. La version de PHP peut différer, car le conteneur apporte son propre PHP, isolé de ma machine. Mes tests passent avec PHP 8.3 dans le conteneur et PHP 8.5 sur mon Mac.
 
 **Partie 2 : pourquoi copier `composer.json` et `composer.lock` avant le reste du code ? Que se passe-t-il à la deuxième construction sans modification ? Pourquoi Apache sert-il `public/` et pas la racine du projet ?**
 
@@ -87,11 +87,11 @@ Les sorties de `docker images` et de `docker ps -a` montrent seulement les ligne
 | `fi` | Fin du test. |
 | `exec "$@"` | Remplace le script par la commande de `CMD` (`apache2-foreground`), qui devient le processus principal du conteneur. |
 
-> Réponse :
+> Réponse : On copie composer.json et composer.lock en premier pour garder les dépendances en cache : si seul le code change, Flight n'est pas réinstallé. À la deuxième construction sans modification, Docker reprend toutes les couches du cache, donc c'est très rapide. Apache sert public/ pour que les visiteurs ne puissent pas ouvrir la configuration, la base de données ou le code.
 
 **Partie 3 : pourquoi la configuration vient-elle de l'environnement plutôt que du code ? Quelle différence entre `docker compose down` et `docker compose down -v` ?**
 
-> Réponse :
+> Réponse : La configuration vient de l'environnement pour utiliser le même code partout sans le modifier. Dans Docker, DB_FILE donne le chemin de la base, et sur mon Mac l'application prend le chemin par défaut. docker compose down supprime le conteneur mais garde le volume, donc les prêts restent. docker compose down -v supprime aussi le volume, donc les prêts sont perdus.
 
 **Partie 4 : où Docker stocke-t-il le volume sur votre machine (`docker volume inspect`) ? Quelles données de votre application méritent-elles un volume ?**
 
@@ -105,11 +105,11 @@ Extrait de la sortie de `docker volume inspect seance-06_donnees` :
 "Scope": "local"
 ```
 
-> Réponse :
+> Réponse : Docker stocke le volume dans /var/lib/docker/volumes/seance-06_donnees/_data. Sur mon Mac, ce dossier est dans la machine virtuelle de Docker, donc je ne le vois pas dans le Finder. La base pret.sqlite mérite un volume, car les prêts enregistrés ne peuvent pas être recréés. Les fichiers acces.log et erreurs.log sont aussi utiles à garder. Le code et vendor/ n'en ont pas besoin, car ils sont déjà dans l'image.
 
 **Partie 5 : que se passerait-il à chaque modification de code si `COPY composer...` et `RUN composer install` venaient après `COPY . .` ?**
 
-> Réponse :
+> Réponse : À chaque modification du code, même une seule vue, la couche COPY . . changerait. Toutes les couches suivantes seraient refaites, donc Composer réinstallerait Flight à chaque fois. La construction serait plus longue sans raison, alors qu'aujourd'hui une vue modifiée ne refait que 4 couches et ne réinstalle pas Flight.
 
 ---
 
@@ -177,7 +177,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 - **Réponse rejetée ou modifiée, avec la raison** : L'IA avait annoncé 24 fichiers copiés pour la mise en place ; une seconde vérification en a compté 25 sur GitHub, et la copie était bien complète.
 - **Vérification effectuée (documentation, test, relecture du code)** : 22 vérifications réussies dans le conteneur, et présence de Flight dans `vendor/` après l'installation (capture `captures/tests-conteneur.png`).
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Apprentissage (une phrase, avec vos mots)** : Un conteneur apporte son propre PHP, donc je peux lancer mes tests sans dépendre de la version installée sur mon Mac.
 
 ### Échange n° 2
 
@@ -210,7 +210,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 - **Réponse rejetée ou modifiée, avec la raison** : Ajouter `ServerName` dans `apache.conf` pour supprimer l'avertissement `AH00558` d'Apache a été écarté, car les fichiers fournis ne doivent pas être modifiés.
 - **Vérification effectuée (documentation, test, relecture du code)** : 67 requêtes comparées à la séance 5, et contenu de l'image listé avec `find` et `composer show`.
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Apprentissage (une phrase, avec vos mots)** : On copie composer.json en premier pour garder Flight en cache quand seul le code change.
 
 ### Échange n° 3
 
@@ -242,7 +242,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 - **Réponse rejetée ou modifiée, avec la raison** : Ajouter un réglage pour accélérer cette première construction a été écarté, car l'énoncé demande que `docker compose up --build` suffise.
 - **Vérification effectuée (documentation, test, relecture du code)** : Prêt créé avec le vrai formulaire, puis relu dans la base après chaque redémarrage, et logs comparés entre les deux démarrages.
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Apprentissage (une phrase, avec vos mots)** : Avec DB_FILE, le même code marche dans Docker et sur mon Mac.
 
 ### Échange n° 4
 
@@ -268,7 +268,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 - **Réponse rejetée ou modifiée, avec la raison** : Commenter seulement les lignes `volumes` du service a été écarté, car l'énoncé demande de commenter les lignes `volumes` du fichier.
 - **Vérification effectuée (documentation, test, relecture du code)** : Prêts relus dans la base et logs filtrés après chaque démarrage, puis `git diff` vide sur `docker-compose.yml`.
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Apprentissage (une phrase, avec vos mots)** : Sans volume, les prêts disparaissent avec le conteneur.
 
 ### Échange n° 5
 
@@ -297,7 +297,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 - **Réponse rejetée ou modifiée, avec la raison** : Mesurer avec `docker compose build` a été écarté, car Compose utilise ici un autre cache que `docker build`.
 - **Vérification effectuée (documentation, test, relecture du code)** : État `CACHED` ou `DONE` de chaque étape lu dans la sortie de `docker build --progress=plain`, puis `git diff` vide après chaque essai.
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Apprentissage (une phrase, avec vos mots)** : Quand une couche change, toutes les couches suivantes sont refaites.
 
 ### Échange n° 6
 
@@ -311,13 +311,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 7
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+Aide d'IA pour mes réponses : j'ai rédigé les questions du TP avec la documentation officielle, puis une IA les a relues ; j'ai rédigé les apprentissages et les causes des erreurs avec une IA, à partir de mes tests ; j'ai rédigé la section 8 sans aide extérieure et le bilan de la section 9 moi-même.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
@@ -348,51 +342,59 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 **1. Différence entre une image et un conteneur**
 
-> 
+> * **Image :** Le modèle statique en lecture seule (le « plan » ou la recette) qui contient le code, les bibliothèques et les dépendances.
+> * **Conteneur :** L'instance vivante et isolée en cours d'exécution, créée à partir de cette image.
+>
+> En résumé : on peut lancer plusieurs **conteneurs** à partir d'une seule **image**.
 
 **2. Rôle d'un volume et exemple de donnée à y placer**
 
-> 
+> * **Rôle :** Rendre les données **persistantes** en dehors du conteneur (pour ne pas les perdre s'il redémarre ou est supprimé) et permettre de les partager entre plusieurs conteneurs.
+> * **Exemples de données :** Les données d'une base de données (MySQL, PostgreSQL), les fichiers uploadés par les utilisateurs (images, PDF) ou les fichiers de logs.
 
 **3. Pourquoi l'ordre des instructions d'un `Dockerfile` influence-t-il la durée de construction ?**
 
-> 
+> * **Système de cache par couches :** Chaque instruction crée une couche mise en cache. Si une ligne change, Docker invalide le cache et doit reconstruire cette couche **ainsi que toutes celles qui suivent**.
+> * **Bonne pratique :** Placer ce qui change rarement en **haut** (ex. installation des dépendances) et ce qui change souvent en **bas** (ex. copie du code source) pour réutiliser le cache au maximum.
 
 **4. Pourquoi lire la configuration dans les variables d'environnement ?**
 
-> 
+> * **Portabilité :** Utiliser exactement la **même image** dans différents environnements (dev, test, prod) sans modifier le code ni reconstruire l'image.
+> * **Sécurité :** Éviter d'écrire des données sensibles (mots de passe, clés API) en dur dans le code source ou dans l'image.
 
 **5. À quoi sert un fichier `.dockerignore` ?**
 
-> 
+> * **Rôle :** Exclure certains fichiers et dossiers lors de la construction de l'image (comme `.gitignore` pour Git).
+> * **Avantages :** Accélérer le build, réduire la taille de l'image et éviter d'y copier des fichiers inutiles ou sensibles (ex. `.git`, `node_modules`, `.env`).
 
 **6. Un avantage et une limite de Docker pour un projet d'étudiant**
 
-> 
+> * **Avantage :** Garantir exactement le même environnement de travail sur tous les PC du groupe et chez le correcteur (fini le « ça marche sur ma machine »).
+> * **Limite :** La courbe d'apprentissage et le temps de configuration initiale, qui peuvent ralentir un petit projet à rendre rapidement (en plus de consommer pas mal de RAM sur un PC modeste).
 
 ---
 
 ## 9. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
+- **Une notion maintenant claire** : la différence entre docker compose down et down -v.
+- **Une notion encore floue** : les étapes de démarrage du conteneur, entre ENTRYPOINT et CMD.
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : `seance-06/docker/entrypoint.sh`, ligne 11 : `exec "$@"`
+- **Part du travail assistée par l'IA** (estimation en %) : environ 90 %
 - **Trois différences imaginées entre SQLite et un serveur de base de données (pour la séance 7)** :
-  1.
-  2.
-  3.
-- **Question à poser en début de séance 7** :
+  1. SQLite est un simple fichier, alors qu'un serveur est un programme qui tourne en permanence.
+  2. On ouvre SQLite avec un chemin, alors qu'un serveur demande une adresse, un utilisateur et un mot de passe.
+  3. Un serveur gère mieux plusieurs personnes qui écrivent en même temps.
+- **Question à poser en début de séance 7** : comment l'application attend-elle que PostgreSQL soit prêt avant de se connecter ?
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Lancer et arrêter un conteneur | ☐ | ☐ | ☐ | ☐ |
-| Lire un `Dockerfile` | ☐ | ☐ | ☐ | ☐ |
-| Écrire un fichier Docker Compose | ☐ | ☐ | ☐ | ☐ |
-| Utiliser un volume pour conserver des données | ☐ | ☐ | ☐ | ☐ |
-| Configurer une application par variables d'environnement | ☐ | ☐ | ☐ | ☐ |
+| Lancer et arrêter un conteneur | ☐ | ☐ | ☐ | ☑ |
+| Lire un `Dockerfile` | ☐ | ☐ | ☐ | ☑ |
+| Écrire un fichier Docker Compose | ☐ | ☐ | ☑ | ☐ |
+| Utiliser un volume pour conserver des données | ☐ | ☑ | ☐ | ☐ |
+| Configurer une application par variables d'environnement | ☐ | ☑ | ☐ | ☐ |
 
 ---
 
